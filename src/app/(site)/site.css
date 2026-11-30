@@ -1259,7 +1259,7 @@ html,body{width:100%;min-width:0}main{width:100%;min-width:0}.hero,.hero picture
 @media (min-width: 681px) {
   .page-tribute-content > .rich-content-photo {
     float: right;
-    width: 47%;
+    width: 60%;
     margin: 0 0 10px clamp(18px, 3vw, 28px);
   }
 }
