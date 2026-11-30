@@ -2,16 +2,34 @@ import React, { type ReactNode } from 'react'
 import { resolvePublicHref } from '@/lib/site-links'
 import type { Media } from '@/payload-types'
 
+type RichPhoto = Pick<Media, 'filename' | 'alt' | 'width' | 'height' | 'caption'> | number | null
+
 type RichNode = {
   type?: string
   text?: string
   format?: number
   tag?: string
   url?: string
-  fields?: { url?: string; newTab?: boolean }
+  fields?: {
+    url?: string
+    newTab?: boolean
+    blockType?: string
+    heading?: string
+    photo?: RichPhoto
+    story?: { root?: RichNode }
+  }
   relationTo?: string
-  value?: Pick<Media, 'filename' | 'alt' | 'width' | 'height' | 'caption'> | number
+  value?: RichPhoto
   children?: RichNode[]
+}
+
+function renderPhoto(photo?: RichPhoto, key?: number) {
+  if (!photo || typeof photo !== 'object' || !photo.filename) return null
+  return <figure key={key} className="rich-content-photo">
+    <img src={`/api/media/file/${encodeURIComponent(photo.filename)}`} alt={photo.alt ?? ''}
+      width={photo.width ?? undefined} height={photo.height ?? undefined} loading="lazy" />
+    {photo.caption && <figcaption>{photo.caption}</figcaption>}
+  </figure>
 }
 
 function render(node: RichNode, key: number, headingId?: string): ReactNode {
@@ -22,13 +40,19 @@ function render(node: RichNode, key: number, headingId?: string): ReactNode {
     return <span key={key}>{value}</span>
   }
   if (node.type === 'upload') {
-    const photo = node.value
-    if (node.relationTo !== 'media' || !photo || typeof photo !== 'object' || !photo.filename) return null
-    return <figure key={key} className="rich-content-photo">
-      <img src={`/api/media/file/${encodeURIComponent(photo.filename)}`} alt={photo.alt ?? ''}
-        width={photo.width ?? undefined} height={photo.height ?? undefined} loading="lazy" />
-      {photo.caption && <figcaption>{photo.caption}</figcaption>}
-    </figure>
+    return node.relationTo === 'media' ? renderPhoto(node.value, key) : null
+  }
+  if (node.type === 'block' && node.fields?.blockType === 'tribute') {
+    const { heading, photo, story } = node.fields
+    const [opening, ...rest] = story?.root?.children ?? []
+    return <section key={key} className="page-tribute">
+      <h2>{heading}</h2>
+      <div className="page-tribute-content">
+        {renderPhoto(photo)}
+        {opening && <div className="page-tribute-opening">{render(opening, 0)}</div>}
+        {rest.length > 0 && <div className="page-tribute-story">{rest.map((part, index) => render(part, index))}</div>}
+      </div>
+    </section>
   }
   const children = node.children?.map((child, index) => render(child, index))
   if (node.type === 'paragraph') return <p key={key}>{children}</p>

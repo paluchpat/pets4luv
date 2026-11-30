@@ -1,6 +1,8 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
@@ -33,6 +35,7 @@ import { prepareTelegramUsers } from '../../scripts/telegram-users-schema'
 import { AnimalNameError, correctAnimalReference, parseDraftCommand } from '../../src/lib/catministrator/requests'
 import { discardFeaturedDraft } from '../../src/lib/discard-featured-draft'
 import { validatePageSlug } from '../../src/collections/Pages'
+import { RichContent } from '../../src/components/RichContent'
 
 let payload: Payload
 let directory: string
@@ -781,6 +784,33 @@ test('CMS document links follow published slugs and never reveal draft or delete
     assert.equal(((await resolveRichTextLinks(payload, source)) as any).root.children[0].fields.url, '')
     assert.deepEqual(await resolveRichTextLinks(payload, { root: { children: [] } }), { root: { children: [] } })
   } finally { await payload.delete({ collection: 'pages', id: target.id }).catch(() => {}) }
+})
+
+test('a page tribute keeps its photo and full story when moved in a draft', async () => {
+  const body = pageBody('Original About copy.')
+  const story = pageBody('The opening paragraph.')
+  story.root.children.push(...pageBody('The rest of the story.').root.children)
+  const tribute = {
+    type: 'block', format: '', version: 2,
+    fields: {
+      blockType: 'tribute', id: '368c1d7e196c2c46c0e8a2fc', blockName: '',
+      heading: 'Remembering our founder', story, photo: publicPhotoID,
+    },
+  }
+  const publishedBody = { root: { ...body.root, children: [...body.root.children, tribute] } }
+  const options = { collection: 'pages', user: editor, overrideAccess: false, depth: 0 } as const
+  const page = await payload.create({ ...options, data: {
+    title: 'Tribute fixture', slug: 'tribute-fixture', body: publishedBody, _status: 'published',
+  } })
+  const moved = { root: { ...body.root, children: [tribute, ...body.root.children] } }
+  await payload.update({ ...options, id: page.id, draft: true, data: { body: moved, _status: 'draft' } })
+  const draft = await payload.findByID({ ...options, id: page.id, draft: true, depth: 1 })
+  const html = renderToStaticMarkup(createElement(RichContent, { value: draft.body }))
+  assert.match(html, /class="page-tribute"/)
+  assert.match(html, /alt="Approved test fixture"/)
+  assert.match(html, /The opening paragraph\..*The rest of the story\..*Original About copy\./)
+  const live = await payload.findByID({ ...options, user: undefined, id: page.id, draft: false })
+  assert.deepEqual(live.body, publishedBody)
 })
 
 test('Catministrator removes only the requested coat tag from the latest animal draft', async () => {
