@@ -1236,7 +1236,7 @@ html,body{width:100%;min-width:0}main{width:100%;min-width:0}.hero,.hero picture
   margin-block: clamp(28px, 5vw, 52px);
   border: 1px solid var(--line);
   border-radius: var(--panel-radius);
-  background: #fffdfb;
+  background: #fff;
   overflow: hidden;
 }
 .rich-content .page-tribute > h2 {
