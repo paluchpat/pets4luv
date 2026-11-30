@@ -34,6 +34,7 @@ export default async function ContentPage({ params }: Props) {
   if (!page) notFound()
   const isDonate = slug === 'donate'
   const isContact = slug === 'contact'
+  const isAbout = slug === 'about'
   const mapsDestination = encodeURIComponent(settings.address)
   const hasSocialLinks = Boolean(settings.instagramUrl || settings.facebookUrl || settings.tiktokUrl)
   const donationLinks = [
@@ -43,7 +44,7 @@ export default async function ContentPage({ params }: Props) {
   ].filter(link => link.url)
 
   return <main id="main" className={`page-shell information-page content-page${isDonate ? ' donation-page' : ''}`}>
-    <p className="section-label">{isDonate ? 'Every bit of kindness matters' : isContact ? 'Let’s connect' : 'Pets4Luv information'}</p>
+    {!isAbout && <p className="section-label">{isDonate ? 'Every bit of kindness matters' : isContact ? 'Let’s connect' : 'Pets4Luv information'}</p>}
     <h1>{page.title}</h1>
     {isDonate && <section className="donation-options" aria-labelledby="donation-options-title">
       <h2 id="donation-options-title">Help bring families together.</h2>
@@ -84,7 +85,7 @@ export default async function ContentPage({ params }: Props) {
       <section className="support-options" aria-labelledby="support-options-title"><h2 id="support-options-title">There’s more than one way to show love.</h2><div className="support-option-grid"><article><h3>Give your time</h3><p>Learn about volunteering and the information available so far.</p><Link className="text-link" href="/info/volunteering">Explore volunteering <span aria-hidden="true">→</span></Link></article><article><h3>Find your companion</h3><p>Get to know the cats and dogs available for adoption.</p><Link className="text-link" href="/animals">Meet the animals <span aria-hidden="true">→</span></Link></article></div></section>
     </>}
     {isContact && <div className="local-page-actions"><Link className="button" href="/info/adoption">Adoption information <span aria-hidden="true">→</span></Link><Link className="button secondary" href="/info/volunteering">Volunteering information <span aria-hidden="true">→</span></Link></div>}
-    {!isDonate && slug !== 'about' && <div className="info-bottom">
+    {!isDonate && !isAbout && <div className="info-bottom">
       <Link className="text-link" href={isContact ? '/animals' : '/contact'}>{isContact ? 'Meet available animals' : 'Contact Pets4Luv'} <span aria-hidden="true">→</span></Link>
     </div>}
   </main>
