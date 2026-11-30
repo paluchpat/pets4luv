@@ -1259,7 +1259,7 @@ html,body{width:100%;min-width:0}main{width:100%;min-width:0}.hero,.hero picture
 .page-tribute-opening p:first-child, .page-tribute-story p:first-child { margin-block-start: 0; }
 
 @media (min-width: 681px) {
-  .page-tribute-content:has(> .rich-content-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 43%); }
+  .page-tribute-content:has(> .rich-content-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 47%); }
   .page-tribute-content > .rich-content-photo { grid-column: 2; grid-row: 1; }
   .page-tribute-opening { grid-column: 1; grid-row: 1; align-self: center; }
   .page-tribute-story { grid-column: 1 / -1; }
