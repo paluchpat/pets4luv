@@ -1227,3 +1227,7 @@ html,body{width:100%;min-width:0}main{width:100%;min-width:0}.hero,.hero picture
 }
 .mobile-nav .nav-item, .mobile-nav .information-links a { overflow-wrap: anywhere; }
 .header-inner > .donate-button { min-width: 0; }
+
+.rich-content-photo { margin: 24px 0; }
+.rich-content-photo img { display: block; max-width: 100%; height: auto; border-radius: var(--panel-radius); }
+.rich-content-photo figcaption { margin-top: 8px; color: var(--muted); font-size: .9em; }

@@ -1,4 +1,5 @@
 import { sharedContentHooks } from '../hooks/shared-content'
+import { lexicalEditor, UploadFeature } from '@payloadcms/richtext-lexical'
 import type { CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff, slugField, slugSourceAdmin } from '../access'
 import { draftEditorControls } from '../lib/draft-editor-controls'
@@ -25,6 +26,10 @@ export const Pages: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true, admin: slugSourceAdmin },
     { ...slugField, validate: validatePageSlug, admin: { ...slugField.admin, description: 'Filled from the title when blank. Existing slugs stay unchanged. Website route names such as animals and info are reserved.' } },
-    { name: 'body', type: 'richText', required: true, hooks: sharedContentHooks, admin: { description: 'Contact details and donation links follow Website settings. Keep shared references such as {{phone}}, {{address}}, and {{emailAddress}} in place; the website displays their current values.' } },
+    {
+      name: 'body', type: 'richText', required: true, hooks: sharedContentHooks,
+      editor: lexicalEditor({ features: ({ rootFeatures }) => [...rootFeatures, UploadFeature({ enabledCollections: ['media'] })] }),
+      admin: { description: 'Contact details and donation links follow Website settings. Keep shared references such as {{phone}}, {{address}}, and {{emailAddress}} in place; the website displays their current values.' },
+    },
   ],
 }

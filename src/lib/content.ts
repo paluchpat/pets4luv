@@ -114,7 +114,7 @@ export async function getHomepage(previewFeaturedIDs?: number[]): Promise<Homepa
 
 const getContentPage = cache(async (slug: string) => {
   const payload = await getPayload({ config })
-  const result = await payload.find({ collection: 'pages', overrideAccess: false, draft: false, depth: 0, where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] }, limit: 1 })
+  const result = await payload.find({ collection: 'pages', overrideAccess: false, draft: false, depth: 1, where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] }, limit: 1 })
   const doc = result.docs[0]
   if (!doc) return null
   const body = applyWebsiteSettings(await resolveRichTextLinks(payload, doc.body), await getWebsiteSettings())
