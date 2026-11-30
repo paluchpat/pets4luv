@@ -44,13 +44,11 @@ function render(node: RichNode, key: number, headingId?: string): ReactNode {
   }
   if (node.type === 'block' && node.fields?.blockType === 'tribute') {
     const { heading, photo, story } = node.fields
-    const [opening, ...rest] = story?.root?.children ?? []
     return <section key={key} className="page-tribute">
       <h2>{heading}</h2>
       <div className="page-tribute-content">
         {renderPhoto(photo)}
-        {opening && <div className="page-tribute-opening">{render(opening, 0)}</div>}
-        {rest.length > 0 && <div className="page-tribute-story">{rest.map((part, index) => render(part, index))}</div>}
+        {story?.root?.children?.map((part, index) => render(part, index))}
       </div>
     </section>
   }

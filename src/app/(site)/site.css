@@ -1249,18 +1249,17 @@ html,body{width:100%;min-width:0}main{width:100%;min-width:0}.hero,.hero picture
   overflow-wrap: anywhere;
 }
 .page-tribute-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(18px, 3vw, 28px);
+  display: flow-root;
   padding: clamp(17px, 3vw, 30px);
 }
-.page-tribute .rich-content-photo { margin: 0; }
+.page-tribute-content > .rich-content-photo { margin: 0 0 18px; }
 .page-tribute .rich-content-photo img { width: 100%; }
-.page-tribute-opening p:first-child, .page-tribute-story p:first-child { margin-block-start: 0; }
+.page-tribute-content > p:first-child, .page-tribute-content > .rich-content-photo + p { margin-block-start: 0; }
 
 @media (min-width: 681px) {
-  .page-tribute-content:has(> .rich-content-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 47%); }
-  .page-tribute-content > .rich-content-photo { grid-column: 2; grid-row: 1; }
-  .page-tribute-opening { grid-column: 1; grid-row: 1; align-self: center; }
-  .page-tribute-story { grid-column: 1 / -1; }
+  .page-tribute-content > .rich-content-photo {
+    float: right;
+    width: 47%;
+    margin: 0 0 10px clamp(18px, 3vw, 28px);
+  }
 }
