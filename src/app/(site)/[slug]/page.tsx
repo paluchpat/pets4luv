@@ -47,7 +47,6 @@ export default async function ContentPage({ params }: Props) {
   ].filter(link => link.url)
 
   return <main id="main" className={`page-shell information-page content-page${isDonate ? ' donation-page' : ''}`}>
-    {!isAbout && <p className="section-label">{isDonate ? 'Every bit of kindness matters' : isContact ? 'Let’s connect' : 'Pets4Luv information'}</p>}
     <h1>{page.title}</h1>
     {isDonate && <section className="donation-options" aria-labelledby="donation-options-title">
       <h2 id="donation-options-title">Help bring families together.</h2>

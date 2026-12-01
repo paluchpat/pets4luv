@@ -38,7 +38,6 @@ export default async function AdoptionPage() {
   const jumpLinks = sections.filter(({ headingIndex }) => headingIndex >= 0)
 
   return <main id="main" className="page-shell information-page">
-    <p className="section-label">Pets4Luv information</p>
     <h1>{adoption?.title || fallbackTitle}</h1>
     {jumpLinks.length > 0 && <nav className="local-page-actions page-intro" aria-label="Adoption sections">
       {jumpLinks.map(({ id, label }) => <a key={id} className="button secondary" href={`#${id}`}>{label}</a>)}

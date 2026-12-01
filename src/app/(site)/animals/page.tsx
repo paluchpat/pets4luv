@@ -47,7 +47,7 @@ export default async function AnimalsPage({ searchParams }: Props) {
   const filters = galleryFilters(await searchParams)
   const { gender, sort, ...searchFilters } = filters
   const [animals, settings] = await Promise.all([searchAnimals({ ...searchFilters, sex: gender }, sort), getWebsiteSettings()])
-  return <main id="main" className="page-shell gallery-page"><div className="page-intro"><p className="section-label">A new chapter starts here</p><h1>Find your companion</h1><p>Every animal has a story. Find an available cat or dog who could be part of yours. Ready to adopt? <Link href={siteLinks.adoption.href}>Learn how adoption works</Link>.</p></div>
+  return <main id="main" className="page-shell gallery-page"><div className="page-intro"><h1>Find your companion</h1><p>Every animal has a story. Find an available cat or dog who could be part of yours. Ready to adopt? <Link href={siteLinks.adoption.href}>Learn how adoption works</Link>.</p></div>
     <GalleryFiltersForm directoryLinks={<AdoptionDirectoryLinks settings={settings} />} filters={filters} totalDocs={animals.totalDocs} page={animals.page} totalPages={animals.totalPages}>
       {animals.docs.length ? <div className="animal-grid">{animals.docs.map(animal => <AnimalCard key={animal.id} animal={animal} />)}</div> : null}
     </GalleryFiltersForm>

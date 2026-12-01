@@ -47,7 +47,6 @@ export default async function ApplicationsPage() {
   const phone = settings.phone
   const phoneHref = contactPhoneHref(phone)
   return <main id="main" className="page-shell information-page applications-page">
-    <p className="section-label">Pets4Luv information</p>
     <div className="page-intro">
       <h1>Applications</h1>
       <p>Apply online where available. For Word forms, download and print the form and bring your completed application to {settings.address}. If you have questions, call <a href={phoneHref}>{phone}</a> or email <a href={`mailto:${email}`}>{email}</a>.</p>
