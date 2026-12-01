@@ -930,6 +930,7 @@ html,body{width:100%;min-width:0}main{width:100%;min-width:0}.hero,.hero picture
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  justify-self: end;
   min-height: 44px;
   font-size: 15px;
   text-decoration: underline;
@@ -949,6 +950,9 @@ html,body{width:100%;min-width:0}main{width:100%;min-width:0}.hero,.hero picture
   .application-actions {
     justify-items: start;
     text-align: start;
+  }
+  .application-actions .text-link {
+    justify-self: start;
   }
 }
 
