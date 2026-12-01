@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { getPage, getWebsiteSettings } from '@/lib/content'
+import { getPage, getWebsiteSettings, richTextToText } from '@/lib/content'
 import { phoneHref } from '@/lib/website-settings'
 import { noIndex, pageDescription, pageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/Icons'
@@ -35,6 +35,9 @@ export default async function ContentPage({ params }: Props) {
   const isDonate = slug === 'donate'
   const isContact = slug === 'contact'
   const isAbout = slug === 'about'
+  const suppliesHeading = isDonate ? page.body?.root.children.findIndex(node =>
+    node.type === 'heading' && node.tag === 'h2' && richTextToText(node).trim().toLowerCase() === 'supplies needed',
+  ) ?? -1 : -1
   const mapsDestination = encodeURIComponent(settings.address)
   const hasSocialLinks = Boolean(settings.instagramUrl || settings.facebookUrl || settings.tiktokUrl)
   const donationLinks = [
@@ -59,7 +62,8 @@ export default async function ContentPage({ params }: Props) {
         <address>{settings.address}</address>
       </div>
     </section>}
-    <RichContent value={page.body} text={page.bodyText} />
+    <RichContent value={page.body} text={page.bodyText}
+      headingIds={suppliesHeading >= 0 ? new Map([[suppliesHeading, 'supplies-needed']]) : undefined} />
     {isContact && <section className="contact-details" aria-labelledby="contact-details-title">
       <div>
         <h2 id="contact-details-title">Contact details</h2>

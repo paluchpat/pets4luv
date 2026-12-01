@@ -21,7 +21,7 @@
 
 .uses {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(28px, 4vw, 46px) clamp(20px, 4vw, 48px);
   max-width: 1040px;
   margin: clamp(32px, 4.5vw, 48px) auto clamp(30px, 4vw, 44px);
@@ -51,6 +51,14 @@
   margin: 0 auto;
   font-size: 17px;
   text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
 }
 
 @media (max-width: 850px) {
