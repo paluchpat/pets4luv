@@ -1,5 +1,6 @@
 import { pageMetadata } from '@/lib/seo'
 import { getWebsiteSettings } from '@/lib/content'
+import { volunteerApplicationUrl } from '@/lib/site-links'
 import { phoneHref as contactPhoneHref } from '@/lib/website-settings'
 
 export const metadata = pageMetadata({
@@ -13,6 +14,7 @@ const formDirectory = 'https://irp.cdn-website.com/664b757c/files/uploaded/'
 
 type Application = { title: string } & (
   | { file: string }
+  | { url: string; action: 'Apply online' }
   | { subject: string; action?: 'Request information'; phone?: boolean }
 )
 
@@ -31,7 +33,7 @@ const groups: ApplicationGroup[] = [
   {
     id: 'volunteer', title: 'Volunteer',
     forms: [
-      { title: 'General volunteering', subject: 'General volunteer application' },
+      { title: 'General volunteering', url: volunteerApplicationUrl, action: 'Apply online' },
       { title: 'Community service', file: 'Volunteer_Application_-_community_Service.docx' },
       { title: 'Organization or group volunteering', file: 'Organizational_Volunteer_Application.docx' },
       { title: 'Reading program', file: 'Reading_Program_Application.docx' },
@@ -48,7 +50,7 @@ export default async function ApplicationsPage() {
     <p className="section-label">Pets4Luv information</p>
     <div className="page-intro">
       <h1>Applications</h1>
-      <p>Download and print the available form you need. Bring your completed application to {settings.address}. If you have questions, call <a href={phoneHref}>{phone}</a> or email <a href={`mailto:${email}`}>{email}</a>.</p>
+      <p>Apply online where available. For Word forms, download and print the form and bring your completed application to {settings.address}. If you have questions, call <a href={phoneHref}>{phone}</a> or email <a href={`mailto:${email}`}>{email}</a>.</p>
     </div>
     <nav className="application-jump-links" aria-label="Application categories">
       {groups.map(({ id, title }) => <a key={id} className="button secondary" href={`#${id}`}>{title}</a>)}
@@ -58,13 +60,14 @@ export default async function ApplicationsPage() {
       <ul className="application-list" role="list">
         {forms.map(form => {
           const isDownload = 'file' in form
-          const href = isDownload ? `${formDirectory}${form.file}` : `mailto:${email}?subject=${encodeURIComponent(form.subject)}`
+          const href = isDownload ? `${formDirectory}${form.file}`
+            : 'url' in form ? form.url : `mailto:${email}?subject=${encodeURIComponent(form.subject)}`
           const label = isDownload ? 'Word form (.docx)' : form.action || 'Request application'
           return <li key={form.title}>
             <h3>{form.title}</h3>
             <div className="application-actions">
               <a className="button secondary" href={href} aria-label={`${label} for ${form.title}`}>{label}</a>
-              {!isDownload && form.phone && <a className="text-link" href={phoneHref} aria-label={`Call ${phone} about ${form.title}`}>Call {phone}</a>}
+              {'subject' in form && form.phone && <a className="text-link" href={phoneHref} aria-label={`Call ${phone} about ${form.title}`}>Call {phone}</a>}
             </div>
           </li>
         })}

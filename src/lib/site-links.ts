@@ -1,3 +1,5 @@
+export const volunteerApplicationUrl = 'https://petstablished.com/petlover/general_form/70681'
+
 const localAliases: Record<string, string> = {
   '/info/about': '/about',
   '/our-mission': '/about',
