@@ -20,8 +20,8 @@ const donationUses = [
   },
   {
     icon: SprayCan,
-    title: 'Litter and cleaning supplies',
-    description: 'Cat litter, trash bags, paper towels, and sponges help keep the cats’ spaces clean.',
+    title: 'Cleaning supplies',
+    description: 'Tall kitchen garbage bags, white vinegar, paper towels, dish soap, and baking soda.',
   },
   {
     icon: Gift,
