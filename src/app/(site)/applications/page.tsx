@@ -1,6 +1,6 @@
 import { pageMetadata } from '@/lib/seo'
 import { getWebsiteSettings } from '@/lib/content'
-import { volunteerApplicationUrl } from '@/lib/site-links'
+import { adoptionApplicationUrls, volunteerApplicationUrl } from '@/lib/site-links'
 import { phoneHref as contactPhoneHref } from '@/lib/website-settings'
 
 export const metadata = pageMetadata({
@@ -24,8 +24,8 @@ const groups: ApplicationGroup[] = [
   {
     id: 'adopt-or-foster', title: 'Adopt or foster',
     forms: [
-      { title: 'Cat adoption', file: 'Feline_Adoption_Application_-_updated.docx' },
-      { title: 'Dog adoption', file: 'Canine_Adoption_Application_-_updated.docx' },
+      { title: 'Cat adoption', url: adoptionApplicationUrls.cat, action: 'Apply online' },
+      { title: 'Dog adoption', url: adoptionApplicationUrls.dog, action: 'Apply online' },
       { title: 'Foster an animal', file: 'Foster_Application_-_updated.docx' },
       { title: 'Senior and terminally ill programs', subject: 'Senior and terminally ill programs', action: 'Request information', phone: true },
     ],
