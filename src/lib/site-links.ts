@@ -1,9 +1,3 @@
-export const volunteerApplicationUrl = 'https://petstablished.com/petlover/general_form/70681'
-export const adoptionApplicationUrls = {
-  cat: 'https://petstablished.com/adoption_form/25146/generic',
-  dog: 'https://petstablished.com/adoption_form/25143/generic',
-}
-
 const localAliases: Record<string, string> = {
   '/info/about': '/about',
   '/our-mission': '/about',

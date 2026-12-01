@@ -17,7 +17,7 @@ export const WebsiteSettings: GlobalConfig = {
   versions: { drafts: { autosave: false }, max: 30 },
   admin: {
     group: false,
-    description: 'Shared contact details, social links, adoption listings, and donation links. Publish changes to update the website.',
+    description: 'Shared contact details, social links, adoption listings, donation links, and application forms. Publish changes to update the website.',
     preview: () => '/api/preview?path=/contact',
     livePreview: { url: '/api/preview?path=/contact' },
     components: { elements: draftEditorControls('Publish website settings') },
@@ -43,6 +43,14 @@ export const WebsiteSettings: GlobalConfig = {
         url('zeffyUrl', 'Zeffy URL'),
         { name: 'paypalHandle', label: 'PayPal handle', type: 'text', defaultValue: defaultWebsiteSettings.paypalHandle, validate: validatePaypalHandle, hooks: { beforeValidate: [({ value }) => typeof value === 'string' ? normalizePaymentHandle(value) : value] }, admin: { description: 'Enter your PayPal.Me handle with or without @. The donation link updates automatically. Leave blank to hide PayPal.' } },
         { name: 'venmoHandle', label: 'Venmo handle', type: 'text', defaultValue: defaultWebsiteSettings.venmoHandle, validate: validateVenmoHandle, hooks: { beforeValidate: [({ value }) => typeof value === 'string' ? normalizePaymentHandle(value) : value] }, admin: { description: 'Enter your Venmo username with or without @. The donation link updates automatically. Leave blank to hide Venmo.' } },
+      ] },
+      { label: 'Applications', fields: [
+        url('catAdoptionApplicationUrl', 'Cat adoption application URL'),
+        url('dogAdoptionApplicationUrl', 'Dog adoption application URL'),
+        url('volunteerApplicationUrl', 'General volunteering application URL'),
+        url('communityServiceApplicationUrl', 'Community service application URL'),
+        url('organizationVolunteerApplicationUrl', 'Organization or group volunteering application URL'),
+        url('readingProgramApplicationUrl', 'Reading program application URL'),
       ] },
     ],
   },

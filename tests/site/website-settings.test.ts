@@ -156,3 +156,17 @@ test('all shared social, listing, and donation URLs follow settings, including c
   assert.equal(applyWebsiteSettings('{{constructor}}', settings), '{{constructor}}')
   assert.equal(isSharedWebsiteUrl('{{zeffyUrl}}?value=\u0000'), false)
 })
+
+test('existing and new application links follow published settings', () => {
+  const formKeys = websiteSettingKeys.filter(key => key.endsWith('ApplicationUrl'))
+  assert.equal(formKeys.length, 6)
+  for (const key of formKeys) {
+    const token = '{{' + key + '}}'
+    const existingUrl = defaultWebsiteSettings[key]
+    const published = websiteSettingsDTO({ [key]: 'https://example.invalid/new-form', _status: 'published' })
+    assert.equal(referenceWebsiteSettings(existingUrl), token)
+    assert.equal(isSharedWebsiteUrl(token), true)
+    assert.equal(applyWebsiteSettings(existingUrl, published), published[key])
+    assert.equal(applyWebsiteSettings(token, { ...published, [key]: '' }), '')
+  }
+})

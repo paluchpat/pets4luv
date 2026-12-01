@@ -1,5 +1,4 @@
 import type { Payload } from 'payload'
-import { adoptionApplicationUrls } from '../src/lib/site-links'
 import { body, heading, link, orderedList, paragraph } from './rich-text-seeds'
 import { seedMissingPage } from './page-seeds'
 
@@ -32,8 +31,8 @@ const adoption = {
   body: body(
     paragraph(
       'Adoption usually takes 3 to 7 days after Pets4Luv receives your signed application. Complete the ',
-      link('cat adoption application', adoptionApplicationUrls.cat), ' or ',
-      link('dog adoption application', adoptionApplicationUrls.dog), ' online. If you have questions, email ',
+      link('cat adoption application', '{{catAdoptionApplicationUrl}}'), ' or ',
+      link('dog adoption application', '{{dogAdoptionApplicationUrl}}'), ' online. If you have questions, email ',
       link('{{emailAddress}}', '{{emailHref}}'), ' or call ', link('{{phone}}', '{{phoneHref}}'), '.',
     ),
     orderedList([

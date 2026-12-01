@@ -29,6 +29,11 @@ export async function prepareWebsiteSettings(client: Pick<Client, 'transaction'>
     for (const [table, prefix] of [['website_settings', ''], ['_website_settings_v', 'version_']] as const) {
       const existing = await transaction.execute('PRAGMA table_info(' + table + ')')
       const names = new Set(existing.rows.map(row => String(row.name)))
+      for (const { name, value } of columns) {
+        if (name.endsWith('_application_url') && !names.has(prefix + name)) {
+          await transaction.execute('ALTER TABLE ' + table + ' ADD COLUMN ' + prefix + name + ' text DEFAULT ' + sqlString(value))
+        }
+      }
       const handleColumn = prefix + 'paypal_handle'
       if (names.has(handleColumn)) continue
       await transaction.execute('ALTER TABLE ' + table + ' ADD COLUMN ' + handleColumn + ' text')

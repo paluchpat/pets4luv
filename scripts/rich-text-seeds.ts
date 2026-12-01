@@ -7,8 +7,8 @@ function text(value: string): SerializedTextNode {
   return { type: 'text', version: 1, text: value, detail: 0, format: 0, mode: 'normal', style: '' }
 }
 
-export function link(label: string, url: string): SerializedLinkNode {
-  return { ...element, type: 'link', version: 3, fields: { linkType: 'custom', newTab: false, url }, children: [text(label)] }
+export function link(label: string, url: string, newTab = false): SerializedLinkNode {
+  return { ...element, type: 'link', version: 3, fields: { linkType: 'custom', newTab, url }, children: [text(label)] }
 }
 
 export function paragraph(...parts: (string | SerializedLinkNode)[]): SerializedParagraphNode {
