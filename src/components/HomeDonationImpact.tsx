@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Gift, House, Soup, Stethoscope } from 'lucide-react'
+import { Gift, HandHeart, House, Soup, SprayCan, Stethoscope } from 'lucide-react'
 import styles from './HomeDonationImpact.module.css'
 
 const donationUses = [
@@ -19,9 +19,19 @@ const donationUses = [
     description: 'We prefer Purina One Select and welcome any unopened wet or dry cat food.',
   },
   {
+    icon: SprayCan,
+    title: 'Litter and cleaning supplies',
+    description: 'Cat litter, trash bags, paper towels, and sponges help keep the cats’ spaces clean.',
+  },
+  {
     icon: Gift,
     title: 'Gift cards',
     description: 'Gift cards from pet supply stores and other retailers help us buy supplies as needed.',
+  },
+  {
+    icon: HandHeart,
+    title: 'Give your time',
+    description: <>You can <Link href="/info/volunteering">volunteer</Link> to help care for the cats and keep the rescue running.</>,
   },
 ]
 
@@ -30,7 +40,7 @@ export function HomeDonationImpact() {
     <section className={styles.section} aria-labelledby="donation-impact-title">
       <h2 id="donation-impact-title" className={styles.title}>How your donation helps</h2>
       <p className={styles.intro}>
-        Help us care for the cats at Pets4Luv with a monetary donation, supplies, or gift cards.
+        Help us care for the cats at Pets4Luv by giving money, supplies, gift cards, or your time.
       </p>
       <ul className={styles.uses} role="list">
         {donationUses.map(({ icon: Icon, title, description }) => (
