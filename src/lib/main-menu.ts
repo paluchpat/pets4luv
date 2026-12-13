@@ -44,7 +44,7 @@ export const defaultMainMenu: MainMenuRecord = {
     { label: 'Information', linkType: 'submenu', children: [
       link(siteLinks.adoption), link(siteLinks.volunteer),
       { label: siteLinks.applications.label, linkType: 'builtIn', builtIn: 'applications', newTab: false, showInFooter: true },
-      link(siteLinks.tnr, false), link(siteLinks.medical, false), link(siteLinks.injuredFeralCats, false),
+      link(siteLinks.medical, false),
     ] },
     link(siteLinks.about), link(siteLinks.contact),
   ],

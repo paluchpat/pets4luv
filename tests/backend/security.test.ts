@@ -262,7 +262,7 @@ test('homepage draft and draft relationships stay private', async () => {
 })
 
 test('homepage intro fallback retains the approved foundation copy and donation link', () => {
-  const expectedText = 'We are a registered 501(c)(3) nonprofit organization and a volunteer-run, no-kill cat and dog rescue in Freeport, New York. We rescue, rehabilitate, and rehome animals, with a focus on seniors and animals who are injured, ill, disabled, or have other special needs. We give them a safe place to rest and recover at their own pace.\n\nWe rely on your donations to give animals the care they need and the chance to find a loving home.'
+  const expectedText = 'Our mission is to rescue, rehabilitate and rehome injured, ill, disabled and senior animals, never euthanizing for space, and to match every animal with a loving family for life.\n\nWe rely on your donations to give animals the care they need and the chance to find a loving home.'
   for (const source of [undefined, { heading: 'PRIVATE INTRO', body: pageBody('PRIVATE BODY'), _status: 'draft' }]) {
     const intro = homepageIntroDTO(source)
     assert.equal(intro.heading, 'Pets4Luv Foundation')
@@ -420,7 +420,7 @@ test('page seed creates missing starter pages and preserves existing drafts', as
   const donate = await payload.create({ collection: 'pages', user: editor, overrideAccess: false, draft: true, data: { title: 'Manager draft donation copy', slug: 'donate', body: pageBody('DO NOT OVERWRITE'), _status: 'draft' } })
   const beforeAnimals = await payload.count({ collection: 'animals' })
   const beforeUsers = await payload.count({ collection: 'users' })
-  assert.deepEqual(await seedPages(payload), { created: ['contact', 'about', 'tnr', 'medical', 'injured-feral-cats'] })
+  assert.deepEqual(await seedPages(payload), { created: ['contact', 'about', 'medical'] })
   assert.deepEqual(await seedPages(payload), { created: [] })
   const preserved = await payload.findByID({ collection: 'pages', id: donate.id, draft: true })
   assert.equal(preserved.title, 'Manager draft donation copy')
@@ -432,13 +432,12 @@ test('page seed creates missing starter pages and preserves existing drafts', as
   const { docs: [about] } = await payload.find({ collection: 'pages', overrideAccess: false, where: { slug: { equals: 'about' } } })
   assert.equal(about?.title, 'About Pets4Luv')
   assert.equal(about._status, 'published')
-  const list = about.body.root.children.find(node => node.type === 'list')
-  assert.equal(list?.tag, 'ul')
-  assert.equal(Array.isArray(list?.children) && list.children.length, 6)
+  assert.match(richTextToText(about.body), /experience socializing feral or previously outdoor cats/)
+  assert.ok(JSON.stringify(about.body).includes('{{address}}'))
   assert.ok(JSON.stringify(about.body).includes('{{phoneHref}}'))
   const aboutBody = JSON.stringify(applyWebsiteSettings(about.body, defaultWebsiteSettings))
-  for (const href of ['tel:+15168607057', 'mailto:info@pets4luv.org', '/animals']) assert.ok(aboutBody.includes(href))
-  for (const [slug, title] of Object.entries({ tnr: 'Trap-Neuter-Return (TNR)', medical: 'Medical Assistance', 'injured-feral-cats': 'Injured Feral Cats' })) {
+  for (const href of ['tel:+15168607057', 'mailto:info@pets4luv.org', '/animals', '/donate']) assert.ok(aboutBody.includes(href))
+  for (const [slug, title] of Object.entries({ medical: 'Medical Assistance' })) {
     const { docs: [page] } = await payload.find({ collection: 'pages', overrideAccess: false, where: { slug: { equals: slug } } })
     assert.equal(page?.title, title)
     assert.equal(page._status, 'published')

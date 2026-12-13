@@ -44,6 +44,7 @@ export default async function ContentPage({ params }: Props) {
     { url: settings.zeffyUrl, label: 'Donate with Zeffy', primary: true },
     { url: settings.paypalUrl, label: 'PayPal', primary: false },
     { url: settings.venmoUrl, label: 'Venmo' + (settings.venmoHandle ? ' @' + settings.venmoHandle : ''), primary: false },
+    { url: 'https://www.amazon.com/hz/wishlist/ls/1S7OK26NHQXWH', label: 'Amazon Wish List', primary: false },
   ].filter(link => link.url)
 
   return <main id="main" className={`page-shell information-page content-page${isDonate ? ' donation-page' : ''}`}>

@@ -9,7 +9,7 @@ test('the initial menu preserves existing navigation and footer labels', () => {
   const information = menu.items[2]
   assert.equal(information.kind, 'submenu')
   if (information.kind !== 'submenu') return
-  assert.deepEqual(information.children.map(item => item.label), ['About adoptions', 'Volunteer', 'Forms and applications', 'Trap-Neuter-Return (TNR)', 'Medical assistance', 'Injured feral cats'])
+  assert.deepEqual(information.children.map(item => item.label), ['About adoptions', 'Volunteer', 'Forms and applications', 'Medical assistance'])
   assert.equal(menu.button?.label, 'Donate')
   assert.equal(menu.button?.href, '/donate')
   assert.deepEqual(menu.footerLinks.map(item => item.label), ['Adopt', 'About adoptions', 'Volunteer', 'Forms and applications', 'About us', 'Contact', 'Donate'])

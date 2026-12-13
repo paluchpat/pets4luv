@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Gift, HandHeart, House, Soup, SprayCan, Stethoscope } from 'lucide-react'
+import { cleaningSupplies, preferredCatFood } from '@/lib/outreach-copy'
 import styles from './HomeDonationImpact.module.css'
 
 const donationUses = [
@@ -10,18 +11,18 @@ const donationUses = [
   },
   {
     icon: House,
-    title: 'Housing',
-    description: 'Help us provide quarantine space for pregnant mamas and newborn kittens.',
+    title: 'Fostering',
+    description: 'Help us provide quarantine space for kittens, cats and perhaps even a puppy!',
   },
   {
     icon: Soup,
     title: 'Cat food',
-    description: 'We prefer Purina One Select and welcome any unopened wet or dry cat food.',
+    description: `We prefer ${preferredCatFood} and welcome any unopened wet or dry cat food.`,
   },
   {
     icon: SprayCan,
     title: 'Cleaning supplies',
-    description: 'Tall kitchen garbage bags, white vinegar, paper towels, dish soap, and baking soda.',
+    description: `${cleaningSupplies.slice(0, -1).join(', ')}, and ${cleaningSupplies.at(-1)}.`,
   },
   {
     icon: Gift,

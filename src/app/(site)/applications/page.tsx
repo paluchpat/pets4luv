@@ -9,7 +9,7 @@ export const metadata = pageMetadata({
 })
 export const dynamic = 'force-dynamic'
 
-type Application = { title: string } & ({ url: string } | { subject: string })
+type Application = { title: string; url: string }
 type ApplicationGroup = { id: string; title: string; forms: Application[] }
 
 export default async function ApplicationsPage() {
@@ -20,7 +20,6 @@ export default async function ApplicationsPage() {
       forms: [
         { title: 'Cat adoption', url: settings.catAdoptionApplicationUrl },
         { title: 'Dog adoption', url: settings.dogAdoptionApplicationUrl },
-        { title: 'Senior and terminally ill programs', subject: 'Senior and terminally ill programs' },
       ],
     },
     {
@@ -28,13 +27,11 @@ export default async function ApplicationsPage() {
       forms: [
         { title: 'General volunteering', url: settings.volunteerApplicationUrl },
         { title: 'Community service', url: settings.communityServiceApplicationUrl },
-        { title: 'Organization or group volunteering', url: settings.organizationVolunteerApplicationUrl },
-        { title: 'Reading program', url: settings.readingProgramApplicationUrl },
       ],
     },
   ]
   const visibleGroups = groups.map(group => ({
-    ...group, forms: group.forms.filter(form => 'subject' in form || form.url),
+    ...group, forms: group.forms.filter(form => form.url),
   })).filter(group => group.forms.length)
   const email = settings.emailAddress
   const phone = settings.phone
@@ -50,18 +47,12 @@ export default async function ApplicationsPage() {
     {visibleGroups.map(({ id, title, forms }) => <section key={id} id={id} className="application-group" tabIndex={-1} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{title}</h2>
       <ul className="application-list" role="list">
-        {forms.map(form => {
-          const isOnline = 'url' in form
-          const href = isOnline ? form.url : `mailto:${email}?subject=${encodeURIComponent(form.subject)}`
-          const label = isOnline ? 'Apply online' : 'Request information'
-          return <li key={form.title}>
-            <h3>{form.title}</h3>
-            <div className="application-actions">
-              <a className="button secondary" href={href} aria-label={`${label} for ${form.title}`}>{label}</a>
-              {!isOnline && <a className="text-link" href={phoneHref} aria-label={`Call ${phone} about ${form.title}`}>Call {phone}</a>}
-            </div>
-          </li>
-        })}
+        {forms.map(({ title, url }) => <li key={title}>
+          <h3>{title}</h3>
+          <div className="application-actions">
+            <a className="button secondary" href={url} aria-label={`Apply online for ${title}`}>Apply online</a>
+          </div>
+        </li>)}
       </ul>
     </section>)}
   </main>

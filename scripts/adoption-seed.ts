@@ -9,7 +9,7 @@ const speciesSections = [
     slug: 'cat-adoption',
     title: 'Cat adoption',
     paragraphs: [
-      paragraph('Cats adopted through Pets4Luv live indoors as companions. Declawing and devocalization are permitted only when medically necessary.'),
+      paragraph('Cats adopted through Pets4Luv live indoors as companions.'),
       paragraph('Cat adoption includes rabies and FVRCP vaccinations, testing for FIV, FeLV, and heartworm, deworming, spay or neuter surgery, and a microchip.'),
     ],
   },
@@ -17,7 +17,7 @@ const speciesSections = [
     slug: 'dog-adoption',
     title: 'Dog adoption',
     paragraphs: [
-      paragraph('Dogs adopted through Pets4Luv live indoors as companions. Devocalization, ear cropping, and tail docking are permitted only when medically necessary. Pets4Luv encourages obedience training and advises against shock or prong collars.'),
+      paragraph('Dogs adopted through Pets4Luv live indoors as companions. Pets4Luv encourages obedience training and advises against shock or prong collars.'),
       paragraph('Pools and other water features must have safeguards that keep dogs out of the water. Pets4Luv generally requires an enclosed area with a physical fence. It does not accept electronic fences and considers homes without fencing individually.'),
       paragraph('Dog adoption includes age-appropriate vaccinations, heartworm and fecal testing, deworming, spay or neuter surgery, and a microchip.'),
     ],

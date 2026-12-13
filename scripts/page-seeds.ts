@@ -1,4 +1,5 @@
-import { body, paragraph, heading, link, bulletedList } from './rich-text-seeds'
+import { missionStatement, cleaningSupplies, preferredCatFood } from '../src/lib/outreach-copy'
+import { bold, body, paragraph, heading, link, bulletedList } from './rich-text-seeds'
 import type { Payload } from 'payload'
 import type { Page } from '../src/payload-types'
 
@@ -10,6 +11,21 @@ const contact = {
   ),
 }
 
+export const donateCatFood = `If you'd like to send food we need wet/dry cat food, we prefer ${preferredCatFood} but will accept any unopened food.`
+
+export const aboutIntroduction = [
+  paragraph(bold(missionStatement)),
+  paragraph(bold('Pets4Luv Foundation is a registered 501(c)(3) nonprofit animal rescue. We have no paid board members and most of our staff are volunteers. We receive no government funding; all of our funding comes from private donations.')),
+  paragraph('Our primary focus is the rescue, rehabilitation and rehoming of animals that are injured, ill, disabled or senior. Together, our team has extensive experience socializing feral or previously outdoor cats and helping them become loving companions.'),
+  paragraph('Our staff will get to know you and work tirelessly to find your perfect match. You may start out interested in a kitten and find that you’ve fallen in love with one of our seniors. There’s nothing more rewarding than giving an animal that’s been surrendered by their family a soft, loving place to land. You will find that they are the most loving and grateful companions. It is our honor to find you a furbaby to share your life with. And yes, even seniors are furbabies!'),
+  paragraph(
+    'Ready to meet your match? ', link('Adopt a Pets4Luv animal', '/animals'),
+    ', or ', link('make a donation', '/donate'),
+    ' to help us keep rescuing, rehabilitating and rehoming animals in need. Because we run on private donations alone, every gift makes a difference.',
+  ),
+  paragraph(bold('Our rescue is located at {{address}}.')),
+]
+
 export const initialPages = [
   {
     slug: 'donate', title: 'Donate to Pets4Luv',
@@ -17,45 +33,25 @@ export const initialPages = [
       heading('How your donation helps'),
       paragraph('Any donation, whether it’s money or supplies, helps us care for the cats and dogs at Pets4Luv. Your gifts help cover veterinary costs and provide food, litter, cleaning supplies, and toys. They also help us provide separate housing for cats and quarantine space for dogs.'),
       heading('Supplies needed'),
-      paragraph('We appreciate donations of supplies and gift cards from pet, office supply, and general retailers.'),
-      bulletedList([
-        'Food and treats: canned dog food, Fancy Feast wet food for cats and kittens, and dog and cat treats.',
-        'Pet equipment: cat carriers, martingale or limited-slip collars from small to extra-large, and 6-foot leashes.',
-        'Toys and grooming: dog and cat toys, pet wipes, nail clippers, and flea combs. Please skip catnip and rawhide.',
-        'Cleaning and office supplies: 13-gallon and 40-gallon or larger trash bags, paper towels, sponges, dog waste bags, printer paper, and can openers.',
-      ]),
-      paragraph('Pets4Luv is a member of BISSELL Pet Foundation’s Partners for Pets program.'),
-      paragraph('For our current wish list, to arrange a supply drop-off, or to request a donation receipt, email ', link('{{emailAddress}}', '{{emailHref}}'), '.'),
+      paragraph('We accept material and monetary donations.'),
+      paragraph('We can use gift cards as well for: Staples, Office Max, Pet Supplies Plus, Petsmart, Animal Pantry, PetValu, Amazon.com, Wal-Mart, BJ’s, or Costco.'),
+      paragraph('We are always in need of monetary donations to help cover veterinary costs for our Pets4Luv animals.'),
+      paragraph(donateCatFood),
+      paragraph('It can be shipped or dropped off to: ', bold('{{address}}')),
+      { ...heading('Cleaning supplies'), tag: 'h3' },
+      bulletedList(cleaningSupplies),
+      paragraph('Most of all we need kind, caring people to ', link('volunteer', '/info/volunteering'), ' with us. If you have the desire to help we have a place for you.'),
+      paragraph('Receipts for your tax deductible donation are available upon request.'),
     ),
   },
   contact,
   {
     slug: 'about', title: 'About Pets4Luv',
     body: body(
-      paragraph('Pets4Luv Foundation is a registered 501(c)(3) nonprofit animal rescue founded by David Bernacchi. Our organization has no paid board members. They are all here for the love of animals. All of our funding comes from private donations which are tax deductible. We receive no government funding to run our organization. Pets4Luv is a no-kill rescue, which means we will never euthanize an animal for space.'),
-      paragraph('Pets4Luv is an all-breed dog and cat rescue. Our primary focus is on the rescue, rehabilitation, and rehoming of animals that are injured, ill, or disabled, animals with other special needs, and senior animals. We care for animals with both temporary and lifelong conditions. We also focus on educating the public about companion animal illnesses, medical conditions, and disabilities to help dispel misconceptions about these conditions. We hope that making this information more readily available to the public will increase the chances of animals with special needs finding loving forever families.'),
-      heading('Our mission'),
-      paragraph('Volunteers run Pets4Luv entirely, and we have no paid employees. Our goal is to make rescue and adoption more visible on Long Island. By bringing rescue into busy public places, we can reach people who might never visit a shelter and show them another way to find their next dog or cat. We also want prospective owners to understand the risks of poor breeding and inadequate care in the pet trade.'),
-      paragraph('By making this information easy to find, we hope to correct misconceptions that allow outdated and inhumane practices and laws to continue.'),
-      heading('Other areas of focus'),
-      bulletedList([
-        'Maintain a fund to help pet owners who cannot afford veterinary care and prevent unnecessary euthanasia.',
-        'Provide pet food to owners in need.',
-        'Teach the public about pet care, animal well-being, and the responsibilities of pet ownership.',
-        'Bring veterinarians and emergency animal hospitals together to make care more affordable.',
-        'Offer young people classes on caring for and interacting with animals.',
-        'Use trap-neuter-return (TNR) to manage the size and health of community cat populations.',
-      ]),
+      ...aboutIntroduction,
       heading('Contact us'),
       paragraph('If you have questions about Pets4Luv, call ', link('{{phone}}', '{{phoneHref}}'), ' or email ', link('{{emailAddress}}', '{{emailHref}}'), '.'),
       paragraph('Looking for your next companion? ', link('Meet our adoptable animals', '/animals'), '.'),
-    ),
-  },
-  {
-    slug: 'tnr', title: 'Trap-Neuter-Return (TNR)',
-    body: body(
-      paragraph('Trap-neuter-return helps manage community cat populations. Cats are humanely trapped, spayed or neutered, and returned to the area where they were found.'),
-      paragraph('For help with TNR, call ', link('{{phone}}', '{{phoneHref}}'), ' or email ', link('{{emailAddress}}', '{{emailHref}}'), '.'),
     ),
   },
   {
@@ -63,12 +59,6 @@ export const initialPages = [
     body: body(
       paragraph('If cost is a barrier to necessary, non-routine veterinary care for your pet, please ask us about medical assistance.'),
       paragraph('To ask about an application, call ', link('{{phone}}', '{{phoneHref}}'), ' or email ', link('{{emailAddress}}', '{{emailHref}}'), '. You can also find the request on our ', link('Applications page', '/applications#get-help'), '.'),
-    ),
-  },
-  {
-    slug: 'injured-feral-cats', title: 'Injured Feral Cats',
-    body: body(
-      paragraph('If you’ve found an injured feral cat, please contact Pets4Luv for help. Call ', link('{{phone}}', '{{phoneHref}}'), ' or email ', link('{{emailAddress}}', '{{emailHref}}'), '.'),
     ),
   },
 ] as const

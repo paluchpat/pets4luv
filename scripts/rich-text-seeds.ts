@@ -7,11 +7,15 @@ function text(value: string): SerializedTextNode {
   return { type: 'text', version: 1, text: value, detail: 0, format: 0, mode: 'normal', style: '' }
 }
 
+export function bold(value: string): SerializedTextNode {
+  return { ...text(value), format: 1 }
+}
+
 export function link(label: string, url: string, newTab = false): SerializedLinkNode {
   return { ...element, type: 'link', version: 3, fields: { linkType: 'custom', newTab, url }, children: [text(label)] }
 }
 
-export function paragraph(...parts: (string | SerializedLinkNode)[]): SerializedParagraphNode {
+export function paragraph(...parts: (string | SerializedLinkNode | SerializedTextNode)[]): SerializedParagraphNode {
   return { ...element, type: 'paragraph', textFormat: 0, textStyle: '', children: parts.map(part => typeof part === 'string' ? text(part) : part) }
 }
 
