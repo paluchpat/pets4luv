@@ -30,7 +30,7 @@ export async function prepareWebsiteSettings(client: Pick<Client, 'transaction'>
       const existing = await transaction.execute('PRAGMA table_info(' + table + ')')
       const names = new Set(existing.rows.map(row => String(row.name)))
       for (const { name, value } of columns) {
-        if (name.endsWith('_application_url') && !names.has(prefix + name)) {
+        if ((name.endsWith('_application_url') || name === 'amazon_wish_list_url') && !names.has(prefix + name)) {
           await transaction.execute('ALTER TABLE ' + table + ' ADD COLUMN ' + prefix + name + ' text DEFAULT ' + sqlString(value))
         }
       }

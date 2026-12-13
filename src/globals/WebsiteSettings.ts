@@ -43,6 +43,7 @@ export const WebsiteSettings: GlobalConfig = {
         url('zeffyUrl', 'Zeffy URL'),
         { name: 'paypalHandle', label: 'PayPal handle', type: 'text', defaultValue: defaultWebsiteSettings.paypalHandle, validate: validatePaypalHandle, hooks: { beforeValidate: [({ value }) => typeof value === 'string' ? normalizePaymentHandle(value) : value] }, admin: { description: 'Enter your PayPal.Me handle with or without @. The donation link updates automatically. Leave blank to hide PayPal.' } },
         { name: 'venmoHandle', label: 'Venmo handle', type: 'text', defaultValue: defaultWebsiteSettings.venmoHandle, validate: validateVenmoHandle, hooks: { beforeValidate: [({ value }) => typeof value === 'string' ? normalizePaymentHandle(value) : value] }, admin: { description: 'Enter your Venmo username with or without @. The donation link updates automatically. Leave blank to hide Venmo.' } },
+        url('amazonWishListUrl', 'Amazon Wish List URL'),
       ] },
       { label: 'Applications', fields: [
         url('catAdoptionApplicationUrl', 'Cat adoption application URL'),

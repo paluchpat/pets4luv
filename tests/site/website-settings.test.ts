@@ -143,8 +143,8 @@ test('unrelated phone numbers, email domains, and URLs are never rewritten', () 
 })
 
 test('all shared social, listing, and donation URLs follow settings, including cleared links', () => {
-  const settings = websiteSettingsDTO({ ...defaultWebsiteSettings, instagramUrl: 'https://example.invalid/instagram', facebookUrl: 'https://example.invalid/facebook', tiktokUrl: 'https://example.invalid/tiktok', petfinderUrl: 'https://example.invalid/petfinder', adoptAPetUrl: 'https://example.invalid/adopt', zeffyUrl: 'https://example.invalid/donate', paypalHandle: 'NextRescue', venmoHandle: 'next-rescue', _status: 'published' })
-  const keys = ['instagramUrl', 'facebookUrl', 'tiktokUrl', 'petfinderUrl', 'adoptAPetUrl', 'zeffyUrl', 'paypalUrl', 'venmoUrl'] as const
+  const settings = websiteSettingsDTO({ ...defaultWebsiteSettings, instagramUrl: 'https://example.invalid/instagram', facebookUrl: 'https://example.invalid/facebook', tiktokUrl: 'https://example.invalid/tiktok', petfinderUrl: 'https://example.invalid/petfinder', adoptAPetUrl: 'https://example.invalid/adopt', zeffyUrl: 'https://example.invalid/donate', amazonWishListUrl: 'https://example.invalid/new-wish-list', paypalHandle: 'NextRescue', venmoHandle: 'next-rescue', _status: 'published' })
+  const keys = ['instagramUrl', 'facebookUrl', 'tiktokUrl', 'petfinderUrl', 'adoptAPetUrl', 'zeffyUrl', 'paypalUrl', 'venmoUrl', 'amazonWishListUrl'] as const
   for (const key of keys) {
     assert.equal(applyWebsiteSettings('{{' + key + '}}', settings), settings[key])
     assert.equal(isSharedWebsiteUrl('{{' + key + '}}'), true)
@@ -152,6 +152,7 @@ test('all shared social, listing, and donation URLs follow settings, including c
   assert.equal(applyWebsiteSettings('tel:{{phone}}', settings), phoneHref(settings.phone))
   assert.equal(applyWebsiteSettings('mailto:{{emailAddress}}', settings), 'mailto:' + settings.emailAddress)
   assert.equal(applyWebsiteSettings('{{zeffyUrl}}', { ...settings, zeffyUrl: '' }), '')
+  assert.equal(websiteSettingsDTO({ amazonWishListUrl: '', _status: 'published' }).amazonWishListUrl, '')
   assert.equal(isSharedWebsiteUrl('{{notASetting}}'), false)
   assert.equal(applyWebsiteSettings('{{constructor}}', settings), '{{constructor}}')
   assert.equal(isSharedWebsiteUrl('{{zeffyUrl}}?value=\u0000'), false)

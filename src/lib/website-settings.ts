@@ -19,6 +19,7 @@ export const defaultWebsiteSettings = {
   paypalUrl: paypalProfileUrl('pets4luvfoundation'),
   venmoHandle: 'pets4luv',
   venmoUrl: venmoProfileUrl('pets4luv'),
+  amazonWishListUrl: 'https://www.amazon.com/hz/wishlist/ls/1S7OK26NHQXWH',
 }
 
 export type WebsiteSettings = { [Key in keyof typeof defaultWebsiteSettings]: string }
