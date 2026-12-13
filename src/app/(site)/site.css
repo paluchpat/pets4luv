@@ -345,19 +345,14 @@ body:has(.chat-launcher) > .site-footer {
   grid-column: 2;
   grid-row: 2;
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 .weekly-animal {
   display: grid;
-  grid-template-columns: clamp(76px, 18%, 112px) minmax(0, 1fr);
+  grid-template-columns: clamp(84px, 20%, 124px) minmax(0, 1fr);
   gap: clamp(14px, 2vw, 24px);
   align-items: center;
-}
-
-.weekly-animal + .weekly-animal {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
 }
 
 .weekly-animal h3 {
@@ -382,6 +377,10 @@ body:has(.chat-launcher) > .site-footer {
 }
 
 @media (min-width: 1024px) {
+  .weekly-animal {
+    grid-template-columns: clamp(126px, calc(28% - 21px), 176px) minmax(0, 1fr);
+  }
+
   .weekly:has(.weekly-animal:nth-child(2):last-child) {
     .spotlight {
       align-self: end;
@@ -390,10 +389,6 @@ body:has(.chat-launcher) > .site-footer {
     .weekly-companions {
       align-self: stretch;
       align-content: space-between;
-    }
-
-    .weekly-animal {
-      grid-template-columns: clamp(116px, calc(28% - 32px), 165px) minmax(0, 1fr);
     }
 
     .weekly-animal:last-child .weekly-animal-photo {
@@ -431,7 +426,7 @@ body:has(.chat-launcher) > .site-footer {
   .weekly-intro .rich-content { font-size: 20px; line-height: 1.25; }
   .spotlight-caption { padding-inline: 14px; }
   .spotlight-caption h3 { font-size: 23px; }
-  .weekly-animal { grid-template-columns: clamp(76px, 26%, 112px) minmax(0, 1fr); }
+  .weekly-animal { grid-template-columns: clamp(86px, 30%, 128px) minmax(0, 1fr); }
   .weekly-animal h3 { font-size: 22px; }
   .weekly-animal p { font-size: 16px; }
 }
