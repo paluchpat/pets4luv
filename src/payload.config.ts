@@ -59,11 +59,13 @@ export default buildConfig({
       actions: ['./components/admin/AdminBrand#ViewWebsite'],
       views: {
         dashboard: { Component: './components/admin/DashboardContent#DashboardContent' },
-        telegramHelp: {
-          path: telegramHelp.path,
-          Component: './components/admin/TelegramHelp#TelegramHelp',
-          meta: { title: telegramHelp.label },
-        },
+        ...(telegramHelp.showInAdmin ? {
+          telegramHelp: {
+            path: telegramHelp.path,
+            Component: './components/admin/TelegramHelp#TelegramHelp',
+            meta: { title: telegramHelp.label },
+          },
+        } : {}),
       },
       afterNavLinks: ['./components/admin/PagesNav#WebsiteNav'],
     },

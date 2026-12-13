@@ -7,13 +7,14 @@ export const websiteAdminSections = [
   ] },
   { label: 'Pages', entities: [{ type: 'collection', slug: 'pages', label: 'Pages', singular: 'page' }] },
   { label: 'Settings', entities: [
-    { type: 'global', slug: 'website-settings', label: 'Website settings' },
+    { type: 'global', slug: 'website-settings', label: 'Address and links' },
     { type: 'global', slug: 'main-menu', label: 'Main menu' },
     { type: 'collection', slug: 'users', label: 'Users', singular: 'user' },
   ] },
 ] as const
 
 export const telegramHelp = {
+  showInAdmin: false,
   label: 'Telegram bot',
   path: '/help/telegram-bot',
   username: '@Pets4LuvCatministratorBot',

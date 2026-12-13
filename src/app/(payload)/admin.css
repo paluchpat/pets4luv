@@ -70,6 +70,9 @@
   .nav__link:hover { background: var(--cms-bg); color: var(--cms-ink); }
   .nav__link:is([aria-current=page], :has(.nav__link-indicator)) { background: var(--cms-tint); color: var(--cms-accent-text); font-weight: 600; }
   .nav__link-indicator { display: none; }
+  .nav__link.nav__link--create { color: var(--cms-accent-text); font-weight: 600; }
+  .nav__link--create .nav__link-label { display: inline-flex; align-items: center; gap: 6px; }
+  .nav__link--create svg { flex: none; }
   .nav__link--standalone { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-bottom: 14px; color: var(--cms-ink); }
   .cms-nav-icon { width: 21px; height: 21px; flex: none; }
   .nav .nav-group__toggle { color: var(--cms-ink); font-weight: 600; padding: 8px 10px; border-radius: 8px; }

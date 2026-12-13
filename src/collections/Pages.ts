@@ -46,7 +46,7 @@ export const Pages: CollectionConfig = {
         UploadFeature({ enabledCollections: ['media'] }),
         BlocksFeature({ blocks: [tributeBlock] }),
       ] }),
-      admin: { description: 'Contact details and donation links follow Website settings. Keep shared references such as {{phone}}, {{address}}, and {{emailAddress}} in place; the website displays their current values.' },
+      admin: { description: 'Contact details and donation links follow Address and links. Keep shared references such as {{phone}}, {{address}}, and {{emailAddress}} in place; the website displays their current values.' },
     },
   ],
 }

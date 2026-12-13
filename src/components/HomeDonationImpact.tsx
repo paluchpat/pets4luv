@@ -22,7 +22,9 @@ const donationUses = [
   {
     icon: SprayCan,
     title: 'Cleaning supplies',
-    description: `${cleaningSupplies.slice(0, -1).join(', ')}, and ${cleaningSupplies.at(-1)}.`,
+    description: new Intl.ListFormat('en-US').format(
+      cleaningSupplies.map((supply, index) => index === 0 ? supply : supply.toLowerCase()),
+    ) + '.',
   },
   {
     icon: Gift,
