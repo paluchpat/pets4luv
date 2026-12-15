@@ -1,3 +1,5 @@
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import { smtpSettings } from './lib/cms-security'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildConfig, deepMergeSimple } from 'payload'
@@ -35,7 +37,12 @@ if (isVercelDeployment && tursoURL?.startsWith('file:')) {
 }
 
 // Vercel has multiple hostnames per deployment. Keep file and admin links on the active host.
-const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || (isVercelDeployment ? '' : 'http://localhost:3000')
+const productionOrigin = process.env.VERCEL_ENV === 'production' ? process.env.SITE_URL : undefined
+if (productionOrigin && (new URL(productionOrigin).protocol !== 'https:' || new URL(productionOrigin).origin !== productionOrigin)) {
+  throw new Error('Use an HTTPS origin without a trailing slash for SITE_URL.')
+}
+const serverURL = productionOrigin || process.env.NEXT_PUBLIC_SERVER_URL || (isVercelDeployment ? '' : 'http://localhost:3000')
+const smtp = smtpSettings(process.env)
 const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
   .filter(Boolean)
   .map(host => `https://${host}`)
@@ -48,6 +55,7 @@ const storageAdapter = tursoURL && blobToken ? privateBlobAdapter(blobToken) : n
 export default buildConfig({
   secret,
   serverURL,
+  email: smtp ? nodemailerAdapter(smtp) : undefined,
   i18n: { translations: { en: cmsEnglishTranslations } },
   admin: {
     user: 'users',
@@ -80,7 +88,7 @@ export default buildConfig({
     client: tursoURL
       ? { url: tursoURL, authToken: tursoAuthToken }
       : { url: process.env.DATABASE_URL || 'file:./data/rescue.db' },
-    push: !tursoURL || process.env.TURSO_PUSH_SCHEMA === 'true',
+    push: !isVercelDeployment && (!tursoURL || process.env.TURSO_PUSH_SCHEMA === 'true'),
   }),
   plugins: storageAdapter ? [cloudStoragePlugin({
     collections: {

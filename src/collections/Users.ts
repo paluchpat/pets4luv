@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, Forbidden, type CollectionConfig } from 'payload'
 import { adminField, isAdmin } from '../access'
 import { isTelegramUserID } from '../lib/catministrator/editors'
 
@@ -6,6 +6,7 @@ const telegramAccess = { read: adminField, create: adminField, update: adminFiel
 
 export const Users: CollectionConfig = {
   slug: 'users', auth: {
+    forgotPassword: { expiration: 30 * 60_000, minRequestInterval: 60_000 },
     tokenExpiration: 7200, maxLoginAttempts: 5, lockTime: 600000,
     cookies: { secure: process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'development' },
   },
@@ -25,12 +26,19 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    beforeOperation: [({ operation, req }) => {
+      if (operation === 'forgotPassword' && process.env.VERCEL === '1' && req.payload.email.name !== 'nodemailer') {
+        throw new APIError('Password reset email is unavailable. Please contact a Pets4Luv administrator.', 503, undefined, true)
+      }
+    }],
     beforeChange: [async ({ data, operation, originalDoc, req }) => {
       if (operation === 'create') {
-        // Payload's create-first-user endpoint is the only anonymous bootstrap.
+        // Payload bypasses collection access for first registration. Only bootstrap on loopback.
         const existing = await req.payload.count({ collection: 'users', overrideAccess: true, req })
-        if (existing.totalDocs === 0) data.role = 'admin'
-        else if (req.user?.role !== 'admin') throw new Error('Only an administrator can create staff accounts.')
+        if (existing.totalDocs === 0) {
+          if (process.env.VERCEL === '1' || process.env.VERCEL_ENV === 'production') throw new Forbidden(req.t)
+          data.role = 'admin'
+        } else if (req.user?.role !== 'admin') throw new Forbidden(req.t)
       }
       if (data.telegramUserId !== undefined && data.telegramUserId !== originalDoc?.telegramUserId) {
         data.telegramLinkedAt = data.telegramUserId ? new Date().toISOString() : null

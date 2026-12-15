@@ -6,6 +6,17 @@ export default withPayload({
   serverExternalPackages: ['sharp'],
   async headers() {
     return [{
+      source: '/:path*',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ],
+    }, {
+      source: '/admin/:path*',
+      headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+    }, {
       source: '/preview/:path*',
       headers: [
         { key: 'Cache-Control', value: 'private, no-store' },

@@ -61,14 +61,32 @@ export async function animalReviewForDraft(req: PayloadRequest, id: number, edit
   }
 }
 
-export async function previewAnimalDraft(payload: Payload, token: string) {
+async function verifiedPreview(payload: Payload, token: string, depth: number) {
   const parsed = parseAnimalToken(token)
   if (!parsed) return
-  const latest = await latestAnimalVersion(payload, parsed.id, 2)
+  const latest = await latestAnimalVersion(payload, parsed.id, depth)
   if (!latest || latest.version._status !== 'draft') return
   const expected = signature(payload.secret, parsed.value, latest, 'preview')
   if (!timingSafeEqual(Buffer.from(expected), Buffer.from(parsed.tag))) return
-  const profile = animalProfileDTO({ ...latest.version, id: parsed.id })
+  return { ...latest.version, id: parsed.id }
+}
+
+export async function animalPreviewPhotoIDs(payload: Payload, token: string): Promise<number[]> {
+  const animal = await verifiedPreview(payload, token, 0)
+  return animal?.photos?.flatMap(({ photo }) => typeof photo === 'number' ? [photo] : []) ?? []
+}
+
+export async function previewAnimalDraft(payload: Payload, token: string) {
+  const animal = await verifiedPreview(payload, token, 2)
+  if (!animal) return
+  const profile = animalProfileDTO(animal)
+  for (const photo of profile.photos) {
+    const url = new URL(photo.url, 'https://preview.invalid')
+    if (!url.pathname.startsWith('/api/media/file/')) continue
+    url.searchParams.set('animalPreview', token)
+    photo.url = url.pathname + url.search
+  }
+  profile.photo = profile.photos[0] ?? null
   profile.descriptionRichText = await resolveRichTextLinks(payload, profile.descriptionRichText)
   return profile
 }

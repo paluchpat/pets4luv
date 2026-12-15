@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Featured animals preview', robots: noIndex, referrer: 'no-referrer' }
 
 export default async function FeaturedPreview({ params }: { params: Promise<{ token: string }> }) {
+  if (process.env.VERCEL_ENV === 'production') notFound()
   const { token } = await params
   const payload = await getPayload({ config })
   const ids = await previewFeaturedAnimals(payload, token)

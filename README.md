@@ -4,7 +4,7 @@ A Payload CMS + Next.js website based on the approved Pets4Luv desktop and mobil
 
 ## Run locally
 
-Use Node **24.22.2** (see `.nvmrc`) and npm. This checkout also has an ignored project-local Node runtime; the wrapper below selects it without changing your system Node.
+Use Node **24.24.0** (see `.nvmrc`) and npm. This checkout also has an ignored project-local Node runtime; the wrapper below selects it without changing your system Node.
 
 ```sh
 ./scripts/local.sh setup
@@ -26,13 +26,22 @@ Initialize an empty preview database from a clean checkout using an environment 
 NODE_ENV=development TURSO_PUSH_SCHEMA=true node --env-file=/absolute/path/to/preview.env --import tsx scripts/seed.ts
 ```
 
-Keep `TURSO_PUSH_SCHEMA` unset on Vercel. On the protected preview, browse to `/admin` to create the first administrator. Approved public photos use the private Blob store. Payload serves approved animal photos through its regular file routes. Retired intake and article endpoints are not registered. Browser uploads on Vercel are limited to 4 MiB per file.
+Keep `TURSO_PUSH_SCHEMA` unset on Vercel. The hosted app blocks first-user registration, even on Preview. To initialize staff on a fresh database, start the loopback-only dev server from the clean checkout with the target credentials set locally, open `http://localhost:3000/admin`, create the first administrator and stop that server. Keep Vercel deployment flags out of the local setup environment. Approved public photos use the private Blob store. Staff can review all uploads. Visitors can read files referenced by published animals and pages. A signed animal preview grants file access only for that draft until the link expires or the draft changes. Retired intake and article endpoints are not registered. Browser uploads on Vercel are limited to 4 MiB per file.
 
 The build runs `prepare:cms` to prepare the shared settings, homepage, and menu storage. It preserves published content, drafts, revisions, and intentionally removed links. A guarded one-time cleanup moves any remaining adoption/volunteering articles into Pages and removes the retired intake/article tables and unused fields. It refuses to discard nonempty intake records or unmigrated articles. It preserves active editor locks and archived page revisions. Local `predev` runs this upgrade before Payload synchronizes the development schema.
 
 Public pages, including Applications, read shared CMS settings on each request. Metadata and page rendering share request-scoped lookups without caching across visitors.
 
 Builds do not create demo animals, upload fixture photos, or change animal colors. Those actions belong to the explicit `seed` command.
+
+## Production security checklist
+
+- Keep deployment protection enabled until the launch checks pass. Use independent production credentials for Payload, Turso, and private Blob storage. Use a reviewed schema and real rescue content. Never run the demo seed against production. Set `SITE_URL` to the public HTTPS origin without a trailing slash.
+- Provision the first administrator through the local setup above before exposing the site. Test sign-in, editor permissions, draft preview, and publishing with a nonpublic fixture on Preview. Keep `TURSO_PUSH_SCHEMA` unset and use the normal build to prepare the shared authentication limit table.
+- Configure `CMS_SMTP_HOST`, `CMS_SMTP_USER`, `CMS_SMTP_PASSWORD`, `CMS_EMAIL_FROM`, and optionally `CMS_SMTP_PORT` (587 with STARTTLS or 465 with implicit TLS). Use a verified sender and a dedicated credential. Until configured, hosted recovery reports that email is unavailable. Verify message delivery, the reset URL origin, and a successful reset with a test account.
+- Vercel sign-in and password recovery share 20 requests per IP per minute across instances. Payload also locks an account for ten minutes after five failed logins and limits password reset emails to one per minute. Review Vercel firewall metrics and any additional edge rules before cutover.
+- Leave `CATMINISTRATOR_CMS_KEY` unset in Production. The production deployment rejects the bot API and shared review links.
+- Verify restoration of the hosted database and private photos to separate storage before DNS changes. Keep the secret, data and uploads out of Git. The local backup command covers local SQLite and uploads only.
 
 ## Catministrator Telegram pilot
 
@@ -92,7 +101,7 @@ Credit eligibility, balance, expiry, and billing behavior have **not** been veri
 ./scripts/local.sh build
 ```
 
-The hosted preview uses schema synchronization during initial seeding. Before production hosting, introduce reviewed migrations, production backups, email delivery, and deployment-specific configuration. Do not expose this demo as a live adoption system with fictional fixtures.
+The hosted preview uses schema synchronization during initial seeding. Follow the production security checklist before launch. Do not expose this demo as a live adoption system with fictional fixtures.
 
 Use an isolated database and upload directory for integration tests and browser QA. The backend tests discard inherited hosted credentials, create temporary local databases, and clean up their connections. Keep test credentials and local QA artifacts out of Git.
 

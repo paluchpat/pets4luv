@@ -12,6 +12,7 @@ function hasServiceKey(request: Request, key: string) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.VERCEL_ENV === 'production') return new Response(null, { status: 404 })
   const key = process.env.CATMINISTRATOR_CMS_KEY
   if (!key || key.length < 32 || !hasServiceKey(request, key)) return new Response(null, { status: 404 })
   const text = await request.text()

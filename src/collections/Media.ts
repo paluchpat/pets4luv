@@ -1,5 +1,6 @@
 import path from 'node:path'
 import type { CollectionConfig } from 'payload'
+import { readMedia } from '../access/media'
 import { isStaff } from '../access'
 
 const uploadRoot = process.env.LOCAL_UPLOAD_DIR || path.resolve(process.cwd(), 'uploads')
@@ -14,9 +15,13 @@ export const Media: CollectionConfig = {
     pagination: { defaultLimit: 20, limits: [10, 20, 40] },
   },
   defaultSort: '-updatedAt',
-  access: { read: () => true, create: isStaff, update: isStaff, delete: isStaff },
+  access: { read: readMedia, create: isStaff, update: isStaff, delete: isStaff },
   upload: {
     pasteURL: false,
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'private, no-store')
+      return headers
+    },
     staticDir: path.resolve(uploadRoot, 'public'), mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     // Use the original image so portrait and landscape previews remain uncropped.
     adminThumbnail: ({ doc }) => typeof doc.url === 'string' && doc.url ? doc.url

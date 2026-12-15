@@ -7,7 +7,7 @@ import sharp from 'sharp'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { createLocalReq, getPayload, ValidationError, type Payload } from 'payload'
+import { createLocalReq, getPayload, handleEndpoints, ValidationError, type Payload } from 'payload'
 import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
 import { getVisibleEntities } from '@payloadcms/ui/shared'
 import { createClient } from '@libsql/client'
@@ -48,7 +48,7 @@ let publishedID: number
 let publicPhotoID: number
 before(async () => {
   // Tests must never inherit hosted credentials or migration flags from a developer's .env.
-  for (const name of ['TURSO_DATABASE_URL', 'TURSO_AUTH_TOKEN', 'BLOB_READ_WRITE_TOKEN', 'TURSO_PUSH_SCHEMA', 'VERCEL', 'VERCEL_ENV', 'PAYLOAD_MIGRATING']) delete process.env[name]
+  for (const name of ['TURSO_DATABASE_URL', 'TURSO_AUTH_TOKEN', 'BLOB_READ_WRITE_TOKEN', 'TURSO_PUSH_SCHEMA', 'VERCEL', 'VERCEL_ENV', 'PAYLOAD_MIGRATING', 'CMS_SMTP_HOST', 'CMS_SMTP_PORT', 'CMS_SMTP_USER', 'CMS_SMTP_PASSWORD', 'CMS_EMAIL_FROM']) delete process.env[name]
   process.env.DISABLE_PAYLOAD_HMR = 'true'
   directory = await mkdtemp(path.join(os.tmpdir(), 'pets4luv-security-'))
   process.env.DATABASE_URL = `file:${path.join(directory, 'test.db')}`
@@ -56,6 +56,15 @@ before(async () => {
   const { default: config } = await import('../../src/payload.config')
   const resolvedConfig = await config
   payload = await getPayload({ config: { ...resolvedConfig, typescript: { ...resolvedConfig.typescript, autoGenerate: false } } })
+  process.env.VERCEL = '1'
+  try {
+    await assert.rejects(payload.create({ collection: 'users', data: {
+      email: 'bootstrap@example.invalid', name: 'Hosted bootstrap', password: 'Temporary-bootstrap-fixture', role: 'admin',
+    } }), { status: 403 })
+    assert.equal((await payload.count({ collection: 'users' })).totalDocs, 0)
+  } finally {
+    delete process.env.VERCEL
+  }
   admin = await payload.create({ collection: 'users', data: { email: 'admin@example.invalid', password: 'Temporary-test-only-88327', name: 'Test Admin', role: 'admin' } })
   editor = await payload.create({ collection: 'users', overrideAccess: false, user: admin, data: { email: 'editor@example.invalid', password: 'Temporary-test-only-99236', name: 'Test Editor', role: 'editor' } })
   publicPhotoID = (await payload.create({ collection: 'media', data: { alt: 'Approved test fixture' }, filePath: path.resolve('public/images/luna.png') })).id
@@ -1225,12 +1234,14 @@ test('Catministrator puts legible intake facts in structured draft fields and ke
 
 test('animal preview and publication are scoped to the reviewed revision and linked editor', async () => {
   const versionEditor = { ...editor, telegramUserId: '1234567', telegramLinkedAt: '2026-11-01T12:00:00.000Z' }
+  const privatePhoto = await payload.create({ collection: 'media', data: { alt: 'Draft photo' }, filePath: path.resolve('public/images/luna.png') })
+  const unrelated = await payload.create({ collection: 'media', data: { alt: 'Unrelated photo' }, filePath: path.resolve('public/images/luna.png') })
   const name = 'Animal Review Fixture'
   const draft = await payload.create({
     collection: 'animals', draft: true, user: editor, overrideAccess: false,
     data: {
       name, slug: 'animal-review-fixture', species: 'cat', status: 'available', sex: 'female', ageGroup: 'young',
-      summary: 'An adoptable cat.', description: 'Fictional first version.', photos: [{ photo: publicPhotoID }],
+      summary: 'An adoptable cat.', description: 'Fictional first version.', photos: [{ photo: privatePhoto.id }],
       colors: ['white', 'black', 'tuxedo'],
       compatibility: { cats: 'yes', dogs: 'unknown', children: 'unknown' },
       rescueIntakeID: 'ANIMAL-REVIEW-PRIVATE', internalNotes: 'Staff-only animal review note', _status: 'draft',
@@ -1243,6 +1254,11 @@ test('animal preview and publication are scoped to the reviewed revision and lin
   const preview = await previewAnimalDraft(payload, review.previewToken)
   assert.equal(preview?.description, 'Fictional first version.')
   assert.equal(preview?.photos.length, 1)
+  assert.equal(await publicFileStatus(privatePhoto.url!), 403)
+  assert.equal(await publicFileStatus(preview!.photos[0].url), 200)
+  const unrelatedURL = new URL(unrelated.url!, 'http://localhost:3000')
+  unrelatedURL.searchParams.set('animalPreview', review.previewToken)
+  assert.equal(await publicFileStatus(unrelatedURL.href), 403)
   assert.deepEqual(preview?.colors, ['white', 'black', 'tuxedo'])
   assert.doesNotMatch(JSON.stringify(preview), /ANIMAL-REVIEW-PRIVATE|Staff-only animal review note/)
   assert.equal(await previewAnimalDraft(payload, approval), undefined)
@@ -1258,6 +1274,7 @@ test('animal preview and publication are scoped to the reviewed revision and lin
     },
   })
   assert.equal(await previewAnimalDraft(payload, review.previewToken), undefined)
+  assert.equal(await publicFileStatus(preview!.photos[0].url), 403)
   await assert.rejects(() => publishAnimalDraft(payload, versionEditor, approval), /draft or editor link has changed/)
   const refreshed = (await reviewCatministratorAnimal(payload, versionEditor, name)).review
   assert.ok(refreshed?.publishToken)
@@ -1266,6 +1283,7 @@ test('animal preview and publication are scoped to the reviewed revision and lin
   const visible = await payload.findByID({ collection: 'animals', id: draft.id, overrideAccess: false })
   assert.equal(visible._status, 'published')
   assert.equal(visible.description, 'Fictional second version.')
+  assert.equal(await publicFileStatus(privatePhoto.url!), 200)
   assert.equal(visible.summary, 'Changed summary.')
   assert.deepEqual(animalProfileDTO(visible).colors, ['white', 'black', 'tuxedo'])
   assert.equal(visible.compatibility.cats, 'yes')
@@ -1332,4 +1350,53 @@ test('the animal description editor preserves legacy text, formats drafts and ke
   const plainUpdate = await save({ description: 'She has found a home.' })
   assert.equal(richTextToText(plainUpdate.descriptionRichText), 'She has found a home.')
   assert.doesNotMatch(JSON.stringify(plainUpdate.descriptionRichText), /https:\/\/example.org/)
+})
+
+async function publicFileStatus(url: string) {
+  const response = await handleEndpoints({ config: payload.config, request: new Request(new URL(url, 'http://localhost:3000')) })
+  await response.body?.cancel()
+  return response.status
+}
+
+test('media and resized files follow publication, including inline and tribute images', async () => {
+  const createPhoto = () => payload.create({ collection: 'media', data: { alt: 'Page photo fixture' }, filePath: path.resolve('public/images/luna.png') })
+  const inline = await createPhoto()
+  const tribute = await createPhoto()
+  const files = [inline.url!, inline.sizes!.card!.url!, tribute.url!]
+  const photoIDs = [inline.id, tribute.id]
+  const visible = async (user?: typeof editor) => (await payload.find({
+    collection: 'media', user, overrideAccess: false, where: { id: { in: photoIDs } },
+  })).totalDocs
+  assert.equal(await visible(), 0)
+  assert.equal(await visible(editor), 2)
+  const { root } = pageBody('Photo fixture')
+  const page = await payload.create({
+    collection: 'pages', user: editor, overrideAccess: false, depth: 0, draft: true, data: {
+      title: 'Photos', slug: 'photo-visibility', _status: 'draft',
+      body: { root: { ...root, children: [
+        ...root.children,
+        { type: 'upload', version: 3, format: '', relationTo: 'media', value: inline.id, fields: null },
+        { type: 'block', version: 2, format: '', fields: {
+          blockType: 'tribute', id: '368c1d7e196c2c46c0e8a2fd', heading: 'Tribute', photo: tribute.id, story: pageBody('Story'),
+        } },
+      ] } },
+    },
+  })
+  assert.equal(await visible(), 0)
+  for (const file of files) assert.equal(await publicFileStatus(file), 403)
+  await payload.update({ collection: 'pages', user: editor, overrideAccess: false, depth: 0, id: page.id, data: { _status: 'published', body: page.body } })
+  assert.equal(await visible(), 2)
+  for (const file of files) assert.equal(await publicFileStatus(file), 200)
+  await payload.update({ collection: 'pages', user: editor, overrideAccess: false, depth: 0, id: page.id, data: { body: pageBody('Removed photos') } })
+  assert.equal(await visible(), 0)
+  for (const file of files) assert.equal(await publicFileStatus(file), 403)
+})
+
+test('hosted password reset is unavailable without an email provider', async () => {
+  process.env.VERCEL = '1'
+  try {
+    await assert.rejects(payload.forgotPassword({ collection: 'users', data: { email: 'admin@example.invalid' } }), { status: 503 })
+  } finally {
+    delete process.env.VERCEL
+  }
 })

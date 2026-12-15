@@ -1,3 +1,4 @@
+import { prepareAuthLimits } from '../src/lib/auth-limits'
 import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
 
 // Suppress development schema push and HMR before loading Payload or the config.
@@ -24,6 +25,7 @@ const payload = await getPayload({
 })
 const client = (payload.db as unknown as SQLiteAdapter).client
 try {
+  if (process.env.TURSO_DATABASE_URL) await prepareAuthLimits(client)
   await prepareTelegramUsers(client, process.env.TURSO_DATABASE_URL ? undefined : legacyTelegramEditors)
   await prepareWebsiteSettings(client)
   await prepareHomepageIntro(client)
