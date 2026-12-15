@@ -14,6 +14,9 @@ export default withPayload({
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       ],
     }, {
+      source: '/images/:path*',
+      headers: [{ key: 'Cache-Control', value: 'private, max-age=3600, must-revalidate' }],
+    }, {
       source: '/admin/:path*',
       headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
     }, {

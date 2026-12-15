@@ -1,6 +1,7 @@
 import path from 'node:path'
 import type { CollectionConfig } from 'payload'
-import { readMedia } from '../access/media'
+import type { Media as MediaRecord } from '../payload-types'
+import { isPublishedFile, readMedia } from '../access/media'
 import { isStaff } from '../access'
 
 const uploadRoot = process.env.LOCAL_UPLOAD_DIR || path.resolve(process.cwd(), 'uploads')
@@ -18,10 +19,24 @@ export const Media: CollectionConfig = {
   access: { read: readMedia, create: isStaff, update: isStaff, delete: isStaff },
   upload: {
     pasteURL: false,
-    modifyResponseHeaders: ({ headers }) => {
+    // Payload runs this after file authorization and before either disk or private Blob delivery.
+    handlers: [(req, { doc, params }) => {
+      const headers = req.responseHeaders ??= new Headers()
       headers.set('Cache-Control', 'private, no-store')
-      return headers
-    },
+      const updatedAt = (doc as MediaRecord | undefined)?.updatedAt
+      if (!updatedAt || req.searchParams?.has('animalPreview') || req.headers.has('range')) return
+      if (!isPublishedFile(req, doc.id)) return
+
+      const version = Date.parse(updatedAt)
+      if (!Number.isFinite(version)) return
+      const current = req.searchParams?.get('v') === String(version)
+      const etag = `W/"${doc.id}-${version}-${encodeURIComponent(params.filename)}"`
+      headers.set('Cache-Control', `private, max-age=${current ? 3600 : 300}, must-revalidate`)
+      headers.set('ETag', etag)
+      if (req.headers.get('if-none-match')?.split(',').some(tag => tag.trim() === etag)) {
+        return new Response(null, { status: 304 })
+      }
+    }],
     staticDir: path.resolve(uploadRoot, 'public'), mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     // Use the original image so portrait and landscape previews remain uncropped.
     adminThumbnail: ({ doc }) => typeof doc.url === 'string' && doc.url ? doc.url

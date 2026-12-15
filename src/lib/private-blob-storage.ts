@@ -17,11 +17,14 @@ export function privateBlobAdapter(token: string): Adapter {
         collection, collectionPrefix: prefix, doc, filename, prefixQueryParam, req, useCompositePrefixes: true,
       })
       const result = await get(pathname, { access: 'private', token })
-      if (result?.statusCode !== 200) return new Response(null, { status: 404 })
+      if (result?.statusCode !== 200) {
+        req.responseHeaders?.set('Cache-Control', 'private, no-store')
+        req.responseHeaders?.delete('ETag')
+        return new Response(null, { status: 404 })
+      }
 
       return new Response(result.stream, {
         headers: {
-          'Cache-Control': 'private, no-store',
           'Content-Type': result.blob.contentType,
           'X-Content-Type-Options': 'nosniff',
         },

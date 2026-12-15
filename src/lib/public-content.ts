@@ -1,3 +1,4 @@
+import { photoURL } from './photo-url'
 import type { Where } from 'payload'
 import { animalAgeGroupWhere } from './animal-age'
 import { isAnimalColor, type AnimalColor } from './animal-colors'
@@ -27,7 +28,7 @@ export function animalDTO(doc: any, photoVariant: 'card' | 'uncropped' = 'card')
     ageGroup: doc.ageGroup, size: doc.size ?? null, breed: doc.breed || '', ageLabel: ageLabel(doc),
     summary: doc.summary?.trim() || '', description: doc.description || '', careNeeds: doc.careNeeds || '', status: doc.status,
     photo: photo && typeof photo === 'object' && photo.url
-      ? { url: photoVariant === 'card' ? photo.sizes?.card?.url || photo.url : photo.url, alt: photo.alt || doc.name }
+      ? { url: photoURL(photoVariant === 'card' ? photo.sizes?.card?.url || photo.url : photo.url, photo.updatedAt), alt: photo.alt || doc.name }
       : null,
     compatibility: { dogs: doc.compatibility?.dogs || 'unknown', cats: doc.compatibility?.cats || 'unknown', children: doc.compatibility?.children || 'unknown' },
     compatibilityNotes: doc.compatibilityNotes || '',
@@ -39,7 +40,7 @@ export function animalProfileDTO(doc: any): AnimalProfileDTO {
   const photos: AnimalPhotoDTO[] = (doc.photos || []).flatMap((row: any) => {
     const photo = row.photo
     return photo && typeof photo === 'object' && photo.url
-      ? [{ url: photo.url, alt: photo.alt || doc.name }]
+      ? [{ url: photoURL(photo.url, photo.updatedAt), alt: photo.alt || doc.name }]
       : []
   })
   const weight = typeof doc.weight === 'number' && Number.isFinite(doc.weight) && doc.weight >= 0 ? doc.weight : null

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { createLocalReq, getPayload, handleEndpoints, ValidationError, type Payload } from 'payload'
@@ -1255,7 +1255,10 @@ test('animal preview and publication are scoped to the reviewed revision and lin
   assert.equal(preview?.description, 'Fictional first version.')
   assert.equal(preview?.photos.length, 1)
   assert.equal(await publicFileStatus(privatePhoto.url!), 403)
-  assert.equal(await publicFileStatus(preview!.photos[0].url), 200)
+  const signedPhoto = await fileResponse(preview!.photos[0].url)
+  assert.equal(signedPhoto.status, 200)
+  assert.equal(signedPhoto.headers.get('cache-control'), 'private, no-store')
+  assert.equal(signedPhoto.headers.get('etag'), null)
   const unrelatedURL = new URL(unrelated.url!, 'http://localhost:3000')
   unrelatedURL.searchParams.set('animalPreview', review.previewToken)
   assert.equal(await publicFileStatus(unrelatedURL.href), 403)
@@ -1352,10 +1355,15 @@ test('the animal description editor preserves legacy text, formats drafts and ke
   assert.doesNotMatch(JSON.stringify(plainUpdate.descriptionRichText), /https:\/\/example.org/)
 })
 
-async function publicFileStatus(url: string) {
-  const response = await handleEndpoints({ config: payload.config, request: new Request(new URL(url, 'http://localhost:3000')) })
+async function fileResponse(url: string, headers?: HeadersInit) {
+  const request = new Request(new URL(url, 'http://localhost:3000'), { headers })
+  const response = await handleEndpoints({ config: payload.config, request })
   await response.body?.cancel()
-  return response.status
+  return response
+}
+
+async function publicFileStatus(url: string) {
+  return (await fileResponse(url)).status
 }
 
 test('media and resized files follow publication, including inline and tribute images', async () => {
@@ -1399,4 +1407,49 @@ test('hosted password reset is unavailable without an email provider', async () 
   } finally {
     delete process.env.VERCEL
   }
+})
+
+test('published photos use versioned browser caching and revalidate only while still public', async () => {
+  const upload = await payload.create({ collection: 'media', data: { alt: 'Cache fixture' }, filePath: path.resolve('public/images/luna.png') })
+  const urlFor = (photo: typeof upload) => animalProfileDTO({ photos: [{ photo }] }).photos[0].url
+  const url = urlFor(upload)
+  assert.equal(new URL(url, 'http://localhost').searchParams.get('v'), String(Date.parse(upload.updatedAt)))
+  const pageOptions = { collection: 'pages', user: editor, overrideAccess: false, depth: 0 } as const
+  const { root } = pageBody('Fixture')
+  const page = await payload.create({ ...pageOptions, data: {
+    title: 'Cache test', slug: 'cache-test', _status: 'published',
+    body: { root: { ...root, children: [
+      ...root.children,
+      { type: 'upload', version: 3, format: '', relationTo: 'media', value: upload.id, fields: null },
+    ] } },
+  } })
+  const original = await fileResponse(url)
+  assert.equal(original.status, 200)
+  assert.equal(original.headers.get('cache-control'), 'private, max-age=3600, must-revalidate')
+  const etag = original.headers.get('etag')
+  assert.ok(etag)
+  const conditional = { 'If-None-Match': etag }
+  const validated = await fileResponse(url, conditional)
+  assert.equal(validated.status, 304)
+  assert.equal(validated.body, null)
+  assert.equal(validated.headers.get('etag'), etag)
+  const cardURL = animalDTO({ photos: [{ photo: upload }] }).photo!.url
+  const card = await fileResponse(cardURL, conditional)
+  assert.equal(card.status, 200)
+  assert.notEqual(card.headers.get('etag'), etag)
+  assert.equal(card.headers.get('cache-control'), original.headers.get('cache-control'))
+
+  const bytes = await readFile(path.resolve('public/images/olive.png'))
+  const replacement = await payload.update({
+    collection: 'media', id: upload.id, user: editor, overrideAccess: false,
+    file: { data: bytes, name: 'luna.png', mimetype: 'image/png', size: bytes.length },
+    data: { alt: 'Replacement photo' },
+  })
+  const nextURL = urlFor(replacement)
+  assert.notEqual(nextURL, url)
+  const changed = await fileResponse(nextURL, conditional)
+  assert.equal(changed.status, 200)
+  assert.notEqual(changed.headers.get('etag'), etag)
+  await payload.delete({ ...pageOptions, id: page.id })
+  assert.equal((await fileResponse(nextURL, { 'If-None-Match': changed.headers.get('etag')! })).status, 403)
 })

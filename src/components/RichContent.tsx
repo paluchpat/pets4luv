@@ -1,8 +1,9 @@
 import React, { type ReactNode } from 'react'
+import { photoURL } from '@/lib/photo-url'
 import { resolvePublicHref } from '@/lib/site-links'
 import type { Media } from '@/payload-types'
 
-type RichPhoto = Pick<Media, 'filename' | 'alt' | 'width' | 'height' | 'caption'> | number | null
+type RichPhoto = Pick<Media, 'updatedAt' | 'filename' | 'alt' | 'width' | 'height' | 'caption'> | number | null
 
 type RichNode = {
   type?: string
@@ -26,7 +27,7 @@ type RichNode = {
 function renderPhoto(photo?: RichPhoto, key?: number) {
   if (!photo || typeof photo !== 'object' || !photo.filename) return null
   return <figure key={key} className="rich-content-photo">
-    <img src={`/api/media/file/${encodeURIComponent(photo.filename)}`} alt={photo.alt ?? ''}
+    <img src={photoURL(`/api/media/file/${encodeURIComponent(photo.filename)}`, photo.updatedAt)} alt={photo.alt ?? ''}
       width={photo.width ?? undefined} height={photo.height ?? undefined} loading="lazy" />
     {photo.caption && <figcaption>{photo.caption}</figcaption>}
   </figure>
