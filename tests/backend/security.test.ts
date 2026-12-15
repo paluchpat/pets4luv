@@ -9,6 +9,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { createLocalReq, getPayload, ValidationError, type Payload } from 'payload'
 import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
+import { getVisibleEntities } from '@payloadcms/ui/shared'
 import { createClient } from '@libsql/client'
 import { animalDTO, animalProfileDTO, buildAnimalWhere, homepageIntroDTO, richTextToText } from '../../src/lib/public-content'
 import { seedAdoption } from '../../scripts/adoption-seed'
@@ -790,6 +791,27 @@ test('CMS document links follow published slugs and never reveal draft or delete
     assert.equal(((await resolveRichTextLinks(payload, source)) as any).root.children[0].fields.url, '')
     assert.deepEqual(await resolveRichTextLinks(payload, { root: { children: [] } }), { root: { children: [] } })
   } finally { await payload.delete({ collection: 'pages', id: target.id }).catch(() => {}) }
+})
+
+test('page editors can choose approved media and publish it inside the page body', async () => {
+  const req = await createLocalReq({ user: editor }, payload)
+  assert.ok(getVisibleEntities({ req }).collections.includes('media'))
+  assert.equal(payload.collections.media.config.admin.group, false)
+
+  const { root } = pageBody('An approved photo follows.')
+  const page = await payload.create({
+    collection: 'pages', user: editor, overrideAccess: false,
+    data: {
+      title: 'Inline photo fixture', slug: 'inline-photo-fixture', _status: 'published',
+      body: { root: { ...root, children: [
+        ...root.children,
+        { type: 'upload', version: 3, format: '', relationTo: 'media', value: publicPhotoID, fields: null },
+      ] } },
+    },
+  })
+  const live = await payload.findByID({ collection: 'pages', id: page.id, overrideAccess: false, depth: 1 })
+  const html = renderToStaticMarkup(createElement(RichContent, { value: live.body }))
+  assert.match(html, /<img src="\/api\/media\/file\/[^"]+" alt="Approved test fixture"/)
 })
 
 test('a page tribute keeps its photo and full story when moved in a draft', async () => {

@@ -7,7 +7,8 @@ const uploadRoot = process.env.LOCAL_UPLOAD_DIR || path.resolve(process.cwd(), '
 export const Media: CollectionConfig = {
   slug: 'media', labels: { singular: 'Approved public photo', plural: 'Approved public photos' },
   admin: {
-    useAsTitle: 'alt', hidden: true,
+    // Exclude Media from automatic navigation while keeping it available in upload pickers.
+    useAsTitle: 'alt', group: false,
     description: 'Choose a photo, or upload a new one. Only upload photographs approved for public display.',
     defaultColumns: ['filename', 'alt', 'updatedAt'], listSearchableFields: ['alt', 'caption', 'filename'],
     pagination: { defaultLimit: 20, limits: [10, 20, 40] },
