@@ -11,6 +11,11 @@ function paragraph(...parts: (string | SerializedLinkNode | SerializedTextNode)[
   return { ...element, type: 'paragraph', textFormat: 0, textStyle: '', children: parts.map(part => typeof part === 'string' ? text(part) : part) }
 }
 
+// Keep saved versions and featured previews compatible with the original Lexical field.
+export function featuredIntroValue(text: string) {
+  return text ? { root: { ...element, type: 'root', children: [paragraph(text)] } } : null
+}
+
 /** Shared by the CMS defaults, initial seed, and public fallback. */
 export const defaultHomepageIntro = {
   heading: 'Pets4Luv Foundation',

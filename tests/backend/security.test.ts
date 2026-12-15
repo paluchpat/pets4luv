@@ -12,6 +12,7 @@ import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
 import { getVisibleEntities } from '@payloadcms/ui/shared'
 import { createClient } from '@libsql/client'
 import { animalDTO, animalProfileDTO, buildAnimalWhere, homepageIntroDTO, richTextToText } from '../../src/lib/public-content'
+import { featuredIntroValue } from '../../src/lib/homepage-intro'
 import { seedAdoption } from '../../scripts/adoption-seed'
 import { body, bold, link, paragraph } from '../../scripts/rich-text-seeds'
 import { seedPages } from '../../scripts/page-seeds'
@@ -264,9 +265,14 @@ test('the homepage rejects a fourth featured animal on draft and published saves
 
 test('homepage draft and draft relationships stay private', async () => {
   await payload.updateGlobal({ slug: 'homepage', data: { heading: 'Published heading', intro: { root: { type: 'root', format: '', indent: 0, version: 1, direction: null, children: [{ type: 'paragraph', format: '', indent: 0, version: 1, direction: null, children: [{ type: 'text', version: 1, text: 'Published introduction', detail: 0, format: 0, mode: 'normal', style: '' }] }] } }, featuredAnimals: [{ animal: publishedID }], _status: 'published' } })
-  await payload.updateGlobal({ slug: 'homepage', draft: true, data: { heading: 'SECRET DRAFT HEADING', featuredAnimals: [{ animal: draftID }], _status: 'draft' } })
+  const intro = featuredIntroValue('Meet our cats & dogs — this week!')
+  assert.ok(intro)
+  await payload.updateGlobal({ slug: 'homepage', draft: true, data: { heading: 'SECRET DRAFT HEADING', intro, featuredAnimals: [{ animal: draftID }], _status: 'draft' } })
   const published = await payload.findGlobal({ slug: 'homepage', overrideAccess: false, draft: false })
   const requestedDraft = await payload.findGlobal({ slug: 'homepage', overrideAccess: false, draft: true })
+  const staffDraft = await payload.findGlobal({ slug: 'homepage', overrideAccess: false, user: editor, draft: true })
+  assert.equal(richTextToText(staffDraft.intro), 'Meet our cats & dogs — this week!')
+  assert.equal(richTextToText(requestedDraft.intro), 'Published introduction')
   assert.equal(published.heading, 'Published heading')
   assert.equal(requestedDraft.heading, 'Published heading')
   assert.ok(!JSON.stringify(requestedDraft).includes('secret-draft'))

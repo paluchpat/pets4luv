@@ -29,7 +29,10 @@ export const Homepage: GlobalConfig = {
   },
   fields: [
     { name: 'heading', type: 'text', required: true, defaultValue: 'The best part of their story is still ahead.' },
-    { name: 'intro', type: 'richText', required: true, hooks: sharedContentHooks },
+    {
+      name: 'intro', type: 'richText', required: true, hooks: sharedContentHooks,
+      admin: { components: { Field: './components/admin/FeaturedIntroField#FeaturedIntroField' } },
+    },
     {
       name: 'featuredAnimals',
       label: 'Featured animals',
