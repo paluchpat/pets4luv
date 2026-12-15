@@ -5,6 +5,7 @@ import { prepareWebsiteSettings } from './website-settings-schema'
 import { prepareInformationPages } from './information-pages-schema'
 import { cleanupRetiredSchema } from './cleanup-retired-schema'
 import { prepareOptionalFields } from './optional-fields-schema'
+import { prepareAnimalDescription } from './animal-description-schema'
 import { legacyTelegramEditors, prepareTelegramUsers } from './telegram-users-schema'
 
 // First-time installations let Payload create its full schema. Upgrade existing local
@@ -21,6 +22,7 @@ if (!process.env.TURSO_DATABASE_URL && url.startsWith('file:')) {
         await prepareWebsiteSettings(client)
         await prepareInformationPages(client)
         await prepareOptionalFields(client)
+        await prepareAnimalDescription(client)
         await cleanupRetiredSchema(client)
         console.log('Local CMS storage is ready.')
       }

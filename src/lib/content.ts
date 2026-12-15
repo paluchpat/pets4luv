@@ -64,7 +64,10 @@ export async function searchAnimals(filters: AnimalFilters = {}, sort: GallerySo
 export const getAnimal = cache(async (slug: string): Promise<AnimalProfileDTO | null> => {
   const payload = await getPayload({ config })
   const result = await payload.find({ collection: 'animals', overrideAccess: false, draft: false, depth: 2, where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] }, limit: 1 })
-  return result.docs[0] ? applyWebsiteSettings(animalProfileDTO(result.docs[0]), await getWebsiteSettings()) : null
+  if (!result.docs[0]) return null
+  const profile = animalProfileDTO(result.docs[0])
+  profile.descriptionRichText = await resolveRichTextLinks(payload, profile.descriptionRichText)
+  return applyWebsiteSettings(profile, await getWebsiteSettings())
 })
 
 async function previewActor(payload: Awaited<ReturnType<typeof getPayload>>) {

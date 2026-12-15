@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { commitTransaction, createLocalReq, initTransaction, killTransaction, ValidationError, type Payload, type PayloadRequest } from 'payload'
 import type { Animal, User } from '../../payload-types'
 import { animalProfileDTO } from '../public-content'
+import { resolveRichTextLinks } from '../rich-text-links'
 import type { DraftReceipt } from './drafts'
 import { isEditor } from './editors'
 import { DraftRequestError } from './requests'
@@ -67,7 +68,9 @@ export async function previewAnimalDraft(payload: Payload, token: string) {
   if (!latest || latest.version._status !== 'draft') return
   const expected = signature(payload.secret, parsed.value, latest, 'preview')
   if (!timingSafeEqual(Buffer.from(expected), Buffer.from(parsed.tag))) return
-  return animalProfileDTO({ ...latest.version, id: parsed.id })
+  const profile = animalProfileDTO({ ...latest.version, id: parsed.id })
+  profile.descriptionRichText = await resolveRichTextLinks(payload, profile.descriptionRichText)
+  return profile
 }
 
 export async function publishAnimalDraft(payload: Payload, editor: User, token: string): Promise<DraftReceipt> {

@@ -1,10 +1,14 @@
 import { sharedContentHooks } from '../hooks/shared-content'
+import { readAnimalDescription, syncAnimalDescription } from '../hooks/animal-description'
+import { BoldFeature, FixedToolbarFeature, lexicalEditor, LinkFeature, ParagraphFeature } from '@payloadcms/richtext-lexical'
+import { richText } from 'payload/shared'
 import { ValidationError, type CollectionConfig, type Field } from 'payload'
 import { isStaff, publishedOrStaff, slugField, slugSourceAdmin } from '../access'
 import { animalColorOptions } from '../lib/animal-colors'
 import { defaultAdminAnimalSort } from '../lib/admin-animal-sorts'
 import { adminAnimalSearchFields, expandAdminAnimalSearch } from '../lib/admin-animal-search'
 import { draftEditorControls } from '../lib/draft-editor-controls'
+import { sharedLinkFields } from '../lib/shared-link-fields'
 
 const weightMessage = 'Enter a number of pounds, including decimals, or leave this blank.'
 function validWeightInput(value: unknown): boolean {
@@ -40,7 +44,7 @@ export const Animals: CollectionConfig = {
       args.where = expandAdminAnimalSearch(args.where)
     }
     return args
-  }] },
+  }], afterRead: [readAnimalDescription], beforeValidate: [syncAnimalDescription] },
   fields: [
     { type: 'tabs', tabs: [
       { label: 'Details', fields: [
@@ -60,7 +64,17 @@ export const Animals: CollectionConfig = {
         { name: 'photos', type: 'array', required: true, minRows: 1, labels: { singular: 'photo', plural: 'photos' }, admin: { className: 'cms-animal-photos', description: 'The first photo is the main image on the website. Drag photos to change their order.', components: { RowLabel: { path: './components/admin/ArrayRowLabel#ArrayRowLabel', clientProps: { label: 'Photo' } }, afterInput: ['./components/admin/AnimalPhotoPlaceholder#AnimalPhotoPlaceholder'] } }, fields: [{ name: 'photo', type: 'upload', relationTo: 'media', required: true, admin: { className: 'cms-animal-photo-upload', components: { beforeInput: ['./components/admin/PhotoUploadControls#PhotoUploadControls'] } } }] },
       ] },
       { label: 'Story', fields: [
-        { name: 'description', type: 'textarea', hooks: sharedContentHooks, required: true },
+        { name: 'description', type: 'textarea', hooks: sharedContentHooks, required: true, admin: { hidden: true } },
+        {
+          name: 'descriptionRichText', label: 'Description', type: 'richText', hooks: sharedContentHooks,
+          editor: lexicalEditor({
+            features: [
+              FixedToolbarFeature(), ParagraphFeature(), BoldFeature(),
+              LinkFeature({ enabledCollections: ['animals', 'pages'], maxDepth: 0, fields: ({ defaultFields }) => sharedLinkFields(defaultFields) }),
+            ],
+          }),
+          validate: (value, options) => richText(value, { ...options, required: true }),
+        },
         {
           name: 'summary', label: 'Summary', type: 'textarea', maxLength: 220, defaultValue: '',
           hooks: sharedContentHooks,

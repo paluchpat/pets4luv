@@ -13,6 +13,7 @@ import { getVisibleEntities } from '@payloadcms/ui/shared'
 import { createClient } from '@libsql/client'
 import { animalDTO, animalProfileDTO, buildAnimalWhere, homepageIntroDTO, richTextToText } from '../../src/lib/public-content'
 import { seedAdoption } from '../../scripts/adoption-seed'
+import { body, bold, link, paragraph } from '../../scripts/rich-text-seeds'
 import { seedPages } from '../../scripts/page-seeds'
 import { seedVolunteering } from '../../scripts/volunteering-seed'
 import { prepareHomepageIntro } from '../../scripts/homepage-intro-schema'
@@ -1291,4 +1292,44 @@ test('Catministrator replaces exact article wording in a draft only', async () =
   const draft = await payload.findByID({ collection: 'pages', id: page.id, draft: true })
   assert.equal(richTextToText(live.body), 'Visit on Saturday.')
   assert.equal(richTextToText(draft.body), 'Visit on Sunday.')
+})
+
+test('the animal description editor preserves legacy text, formats drafts and keeps plain-text writes compatible', async () => {
+  const description = 'A gentle dog.\n\nMeet her at the rescue.'
+  const fixture = await payload.create({ collection: 'animals', data: {
+    name: 'Description editor fixture', slug: 'description-editor-fixture', species: 'dog', sex: 'female',
+    ageGroup: 'adult', description, photos: [{ photo: publicPhotoID }], status: 'available', _status: 'published',
+    compatibility: { dogs: 'unknown', cats: 'unknown', children: 'unknown' },
+  } })
+  const client = (payload.db as unknown as SQLiteAdapter).client
+  await client.execute({
+    sql: 'UPDATE animals SET description_rich_text = NULL WHERE id = ?', args: [fixture.id],
+  })
+  const read = (draft: boolean) => payload.findByID({
+    collection: 'animals', id: fixture.id, draft, overrideAccess: false, user: draft ? editor : undefined,
+  })
+  const legacy = await payload.findByID({ collection: 'animals', id: fixture.id, overrideAccess: false, user: editor })
+  assert.equal(legacy.description, description)
+  assert.equal(richTextToText(legacy.descriptionRichText), description)
+
+  const richDescription = body(paragraph(bold('A gentle dog.')), paragraph(link('Meet her at the rescue.', 'https://example.org/adopt')))
+  const save = (data: Partial<typeof fixture>, draft = false) => payload.update({
+    collection: 'animals', id: fixture.id, user: editor, overrideAccess: false, draft, data,
+  })
+  const edited = await save({ descriptionRichText: richDescription }, true)
+  assert.equal(edited.description, description)
+  assert.ok(animalProfileDTO(edited).descriptionRichText)
+  assert.equal(animalProfileDTO(await read(false)).descriptionRichText, undefined)
+
+  await save({ descriptionRichText: edited.descriptionRichText, _status: 'published' })
+  const published = animalProfileDTO(await read(false))
+  const html = renderToStaticMarkup(createElement(RichContent, { value: published.descriptionRichText, text: published.description }))
+  assert.match(html, /<strong>A gentle dog\.<\/strong>/)
+  assert.match(html, /href="https:\/\/example\.org\/adopt"/)
+
+  const editedSummary = await save({ summary: 'Updated summary' })
+  assert.deepEqual(editedSummary.descriptionRichText, published.descriptionRichText)
+  const plainUpdate = await save({ description: 'She has found a home.' })
+  assert.equal(richTextToText(plainUpdate.descriptionRichText), 'She has found a home.')
+  assert.doesNotMatch(JSON.stringify(plainUpdate.descriptionRichText), /https:\/\/example.org/)
 })

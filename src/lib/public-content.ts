@@ -7,7 +7,7 @@ import { defaultHomepageIntro } from './homepage-intro'
 export type Assessment = 'yes' | 'no' | 'unknown' | 'conditional'
 export type RichText = { root: { children: unknown[]; [key: string]: unknown }; [key: string]: unknown }
 export type AnimalPhotoDTO = { url: string; alt: string }
-export type AnimalProfileDTO = AnimalDTO & { photos: AnimalPhotoDTO[]; weight: number | null; colors: AnimalColor[] }
+export type AnimalProfileDTO = AnimalDTO & { photos: AnimalPhotoDTO[]; weight: number | null; colors: AnimalColor[]; descriptionRichText?: RichText }
 export type AnimalDTO = {
   id: number | string; name: string; slug: string; species: 'cat' | 'dog'; sex: 'female' | 'male' | 'unknown';
   ageGroup: 'baby' | 'young' | 'adult' | 'senior'; size: 'small' | 'medium' | 'large' | null; breed: string;
@@ -45,7 +45,18 @@ export function animalProfileDTO(doc: any): AnimalProfileDTO {
   const weight = typeof doc.weight === 'number' && Number.isFinite(doc.weight) && doc.weight >= 0 ? doc.weight : null
   const savedColors: unknown[] = Array.isArray(doc.colors) ? doc.colors : []
   const colors = [...new Set(savedColors.filter(isAnimalColor))]
-  return { ...animalDTO(doc, 'uncropped'), photos, weight, colors }
+  return { ...animalDTO(doc, 'uncropped'), photos, weight, colors, descriptionRichText: matchingAnimalDescription(doc) }
+}
+
+export function sameDescriptionText(first: string, second: unknown): boolean {
+  const normalize = (text: string) => text.replace(/(?:\r?\n)+/g, '\n').trim()
+  return typeof second === 'string' && normalize(first) === normalize(second)
+}
+
+/** A plain-text edit from an older client can leave behind stale formatting. */
+export function matchingAnimalDescription(doc: { description?: unknown; descriptionRichText?: unknown }): RichText | undefined {
+  const formatted = doc.descriptionRichText as RichText | null | undefined
+  if (Array.isArray(formatted?.root?.children) && sameDescriptionText(richTextToText(formatted), doc.description)) return formatted
 }
 
 function ageLabel(doc: any) {
@@ -64,6 +75,7 @@ export function richTextToText(value: unknown): string {
   if (!value || typeof value !== 'object') return ''
   const node = value as any
   if (typeof node.text === 'string') return node.text
+  if (node.type === 'linebreak') return '\n'
   if (node.root) return richTextToText(node.root)
   return Array.isArray(node.children) ? node.children.map(richTextToText).join(node.type === 'root' ? '\n\n' : '') : ''
 }

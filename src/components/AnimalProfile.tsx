@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { AnimalGallery } from '@/components/AnimalGallery'
+import { RichContent } from '@/components/RichContent'
 import { animalColorOptions } from '@/lib/animal-colors'
 import type { AnimalProfileDTO } from '@/lib/public-content'
 
@@ -39,7 +40,7 @@ export function AnimalProfile({ animal }: { animal: AnimalProfileDTO }) {
       </div>
       <div className="profile-story">
         <h2>A little about {animal.name}</h2>
-        {animal.description.split('\n').filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+        <RichContent value={animal.descriptionRichText} text={animal.description} />
         {animal.careNeeds && <><h2>Care needs</h2><p>{animal.careNeeds}</p></>}
         <h2>Finding the right home</h2>
         <dl className="compatibility-list">
