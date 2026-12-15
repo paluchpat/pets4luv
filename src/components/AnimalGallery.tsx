@@ -83,7 +83,7 @@ export function AnimalGallery({ name, photos }: { name: string; photos: AnimalPh
 
     const start = performance.now()
     const duration = 200 + Math.min(1, Math.abs(distance) / element.clientWidth) * 180
-    // Both pointer types use the same ease-out and come to rest exactly at the snap point.
+    // Ease the mouse drag to rest at the snap point.
     function animate(now: number) {
       const progress = Math.min(1, (now - start) / duration)
       const ease = 1 - (1 - progress) ** 3
@@ -95,7 +95,8 @@ export function AnimalGallery({ name, photos }: { name: string; photos: AnimalPh
   }
 
   function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || !event.isPrimary) return
+    // Touch and pen use the viewport’s native scrolling and snap points.
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return
     const element = event.currentTarget
     const { pointerId, clientX: startX, clientY: startY } = event
     const slideWidth = element.clientWidth
