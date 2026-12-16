@@ -17,6 +17,20 @@ export const Media: CollectionConfig = {
   },
   defaultSort: '-updatedAt',
   access: { read: readMedia, create: isStaff, update: isStaff, delete: isStaff },
+  hooks: {
+    afterRead: [({ doc, req }) => {
+      // Serve Payload files from the host visitors are using, including a staged production URL.
+      const origin = req.payload.config.serverURL
+      const filePath = (url?: string | null) => origin && url?.startsWith(origin + '/api/media/file/')
+        ? url.slice(origin.length)
+        : url
+      const media = doc as MediaRecord
+      media.url = filePath(media.url)
+      media.thumbnailURL = filePath(media.thumbnailURL)
+      if (media.sizes?.card) media.sizes.card.url = filePath(media.sizes.card.url)
+      return media
+    }],
+  },
   upload: {
     pasteURL: false,
     // Payload runs this after file authorization and before either disk or private Blob delivery.

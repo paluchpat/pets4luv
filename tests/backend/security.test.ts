@@ -1419,6 +1419,7 @@ test('published photos use versioned browser caching and revalidate only while s
   const upload = await payload.create({ collection: 'media', data: { alt: 'Cache fixture' }, filePath: path.resolve('public/images/luna.png') })
   const urlFor = (photo: typeof upload) => animalProfileDTO({ photos: [{ photo }] }).photos[0].url
   const url = urlFor(upload)
+  assert.ok(url.startsWith('/api/media/file/'))
   assert.equal(new URL(url, 'http://localhost').searchParams.get('v'), String(Date.parse(upload.updatedAt)))
   const pageOptions = { collection: 'pages', user: editor, overrideAccess: false, depth: 0 } as const
   const { root } = pageBody('Fixture')
@@ -1440,6 +1441,7 @@ test('published photos use versioned browser caching and revalidate only while s
   assert.equal(validated.body, null)
   assert.equal(validated.headers.get('etag'), etag)
   const cardURL = animalDTO({ photos: [{ photo: upload }] }).photo!.url
+  assert.ok(cardURL.startsWith('/api/media/file/'))
   const card = await fileResponse(cardURL, conditional)
   assert.equal(card.status, 200)
   assert.notEqual(card.headers.get('etag'), etag)
