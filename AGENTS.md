@@ -14,6 +14,10 @@ After substantial Pets4Luv code changes, run the relevant checks, review the sta
 
 This repository is public. Stage only files that belong to the task. Keep secrets, local environment files, databases, backups, uploads, and private rescue or user data out of Git. Use a GitHub noreply address for public commit metadata.
 
+## Releases
+
+Follow [the release workflow](docs/release-workflow.md). Push routine changes to `staging`. Use the approved commit to sync `main` and keep automatic production domain assignment off. Promote a production deployment or change DNS only when explicitly authorized.
+
 ## Catministrator help
 
 When changing how editors or administrators use Catministrator, update the CMS guide under Help → Telegram bot (`src/components/admin/TelegramHelp.tsx`) in the same change. Keep its setup instructions, supported commands and examples, access management, and draft review steps accurate for the features editors can use.

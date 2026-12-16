@@ -16,6 +16,10 @@ Open http://localhost:3000 for the website and http://localhost:3000/admin for P
 
 On a fresh checkout with supported Node installed, run `npm ci`, then `npm run setup`, `npm run seed`, and `npm run dev`. Setup creates a random secret in the ignored `.env`; seed preserves existing records. Keep the original secret when moving an existing database.
 
+## Releases
+
+Follow the [release workflow](docs/release-workflow.md) to review changes on staging, prepare a production candidate, and promote after launch approval.
+
 ## Protected staging site
 
 The Git branch `staging` deploys the protected test site under Vercel’s Preview environment on Hobby. Use this branch for review builds. Vercel’s Production environment tracks `main` and has its own database and photo store.
