@@ -50,6 +50,10 @@ const csrf = [serverURL, ...vercelOrigins].filter(Boolean)
 if (isVercelDeployment && csrf.length === 0) {
   throw new Error('Enable Vercel system environment variables so Payload can verify the preview origin.')
 }
+if (isVercelDeployment && process.env.VERCEL_ENV === 'production') {
+  // The stable Vercel CMS alias is separate from SITE_URL and the deployment URL.
+  csrf.push('https://pets4luv.vercel.app')
+}
 const storageAdapter = tursoURL && blobToken ? privateBlobAdapter(blobToken) : null
 
 export default buildConfig({
