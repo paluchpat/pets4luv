@@ -36,17 +36,17 @@ if (isVercelDeployment && tursoURL?.startsWith('file:')) {
   throw new Error('Vercel requires a remote Turso database.')
 }
 
-// Vercel has multiple hostnames per deployment. Keep file and admin links on the active host.
+// Keep the public site origin trusted while letting hosted CMS requests use the current hostname.
 const productionOrigin = process.env.VERCEL_ENV === 'production' ? process.env.SITE_URL : undefined
 if (productionOrigin && (new URL(productionOrigin).protocol !== 'https:' || new URL(productionOrigin).origin !== productionOrigin)) {
   throw new Error('Use an HTTPS origin without a trailing slash for SITE_URL.')
 }
-const serverURL = productionOrigin || process.env.NEXT_PUBLIC_SERVER_URL || (isVercelDeployment ? '' : 'http://localhost:3000')
+const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || (isVercelDeployment ? '' : 'http://localhost:3000')
 const smtp = smtpSettings(process.env)
 const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
   .filter(Boolean)
   .map(host => `https://${host}`)
-const csrf = [serverURL, ...vercelOrigins].filter(Boolean)
+const csrf = [serverURL, productionOrigin ?? '', ...vercelOrigins].filter(Boolean)
 if (isVercelDeployment && csrf.length === 0) {
   throw new Error('Enable Vercel system environment variables so Payload can verify the preview origin.')
 }

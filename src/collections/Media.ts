@@ -20,10 +20,12 @@ export const Media: CollectionConfig = {
   hooks: {
     afterRead: [({ doc, req }) => {
       // Serve Payload files from the host visitors are using, including a staged production URL.
-      const origin = req.payload.config.serverURL
-      const filePath = (url?: string | null) => origin && url?.startsWith(origin + '/api/media/file/')
-        ? url.slice(origin.length)
-        : url
+      const { csrf, serverURL } = req.payload.config
+      const origins = [serverURL, ...csrf].filter(Boolean)
+      const filePath = (url?: string | null) => {
+        const origin = origins.find(value => url?.startsWith(value + '/api/media/file/'))
+        return origin ? url?.slice(origin.length) : url
+      }
       const media = doc as MediaRecord
       media.url = filePath(media.url)
       media.thumbnailURL = filePath(media.thumbnailURL)

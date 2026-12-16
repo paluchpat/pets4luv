@@ -5,9 +5,10 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { sqliteAdapter, type SQLiteAdapter } from '@payloadcms/db-sqlite'
 import { getPayload, handleEndpoints } from 'payload'
+import { formatAdminURL } from 'payload/shared'
 import { body, paragraph } from '../../scripts/rich-text-seeds'
 
-test('the production Vercel URL accepts featured edits and logout', async (t) => {
+test('the production Vercel URL supports CMS photos, featured edits and logout', async (t) => {
   const cmsOrigin = 'https://pets4luv.vercel.app'
   Object.assign(process.env, {
     NODE_ENV: 'test',
@@ -25,6 +26,7 @@ test('the production Vercel URL accepts featured edits and logout', async (t) =>
 
   const { default: hostedConfig } = await import('../../src/payload.config')
   const config = await hostedConfig
+  assert.ok(config.csrf.includes('https://www.pets4luv.org'))
   const directory = await mkdtemp(join(tmpdir(), 'pets4luv-logout-'))
   delete process.env.VERCEL
   delete process.env.VERCEL_ENV
@@ -57,6 +59,25 @@ test('the production Vercel URL accepts featured edits and logout', async (t) =>
       body: JSON.stringify(data),
     }),
   })
+
+  const filename = 'editor-photo.webp'
+  const filePath = `/api/media/file/${filename}`
+  const { id: mediaId } = await payload.db.create({
+    collection: 'media',
+    data: { filename, mimeType: 'image/webp', url: `${process.env.SITE_URL}${filePath}` },
+  })
+  const mediaPath = formatAdminURL({
+    apiRoute: config.routes.api,
+    path: `/media/${mediaId}`,
+    serverURL: config.serverURL,
+  })
+  assert.equal(mediaPath, `/api/media/${mediaId}`)
+  const metadata = await request(mediaPath, 'GET')
+  assert.equal(metadata.status, 200)
+  const image = await metadata.json()
+  assert.equal(image.mimeType, 'image/webp')
+  assert.equal(image.url, filePath)
+  assert.equal(image.thumbnailURL, filePath)
 
   const intro = body(paragraph('Meet the adoptable animals.'))
   await payload.updateGlobal({ slug: 'homepage', data: { heading: 'Published heading', intro, _status: 'published' } })
