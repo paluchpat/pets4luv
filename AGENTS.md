@@ -16,7 +16,7 @@ This repository is public. Stage only files that belong to the task. Keep secret
 
 ## Releases
 
-Follow [the release workflow](docs/release-workflow.md). Push routine changes to `staging`. Use the approved commit to sync `main` and keep automatic production domain assignment off. Promote a production deployment or change DNS only when explicitly authorized.
+Follow [the release workflow](docs/release-workflow.md). Test locally, push routine changes to `staging`, and verify the protected Vercel Preview. Promote the reviewed deployment only when explicitly authorized. Keep automatic production domain assignment off. DNS changes require separate authorization.
 
 ## Catministrator help
 

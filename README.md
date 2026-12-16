@@ -18,7 +18,7 @@ On a fresh checkout with supported Node installed, run `npm ci`, then `npm run s
 
 ## Releases
 
-Follow the [release workflow](docs/release-workflow.md) to review changes on staging, prepare a production candidate, and promote after launch approval.
+Follow the [release workflow](docs/release-workflow.md) to test locally, review the staging deployment, and promote to Production after approval.
 
 ## Protected staging site
 
