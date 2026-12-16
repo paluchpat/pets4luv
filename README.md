@@ -1,6 +1,6 @@
 # Pets4Luv website and CMS
 
-A Payload CMS + Next.js website based on the approved Pets4Luv desktop and mobile mockups. Local development uses SQLite and local uploads; the protected Vercel preview uses Turso and private Vercel Blob storage. All seeded animal records and policy examples are fictional demonstration content.
+A Payload CMS + Next.js website based on the approved Pets4Luv desktop and mobile mockups. Local development uses SQLite and local uploads; the protected staging site uses Turso and private Vercel Blob storage. All seeded animal records and policy examples are fictional demonstration content.
 
 ## Run locally
 
@@ -16,17 +16,19 @@ Open http://localhost:3000 for the website and http://localhost:3000/admin for P
 
 On a fresh checkout with supported Node installed, run `npm ci`, then `npm run setup`, `npm run seed`, and `npm run dev`. Setup creates a random secret in the ignored `.env`; seed preserves existing records. Keep the original secret when moving an existing database.
 
-## Protected Vercel preview
+## Protected staging site
 
-Enable Vercel Authentication and system environment variables. Add a separate `PAYLOAD_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BLOB_READ_WRITE_TOKEN` for a **private** Vercel Blob store, and `AI_ENABLED=false` to the Preview environment. Leave `NEXT_PUBLIC_SERVER_URL` unset so Payload uses the current preview hostname.
+The Git branch `staging` deploys the protected test site under Vercel’s Preview environment on Hobby. Use this branch for review builds. Vercel’s Production environment tracks `main` and has its own database and photo store.
 
-Initialize an empty preview database from a clean checkout using an environment file stored outside the checkout with the same preview credentials. This command uses the committed fictional fixtures and demo images.
+Enable Vercel Authentication and system environment variables. Add a separate `PAYLOAD_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BLOB_READ_WRITE_TOKEN` for a **private** Vercel Blob store, and `AI_ENABLED=false` to the Preview environment. Leave `NEXT_PUBLIC_SERVER_URL` unset so Payload uses the current staging hostname.
+
+Initialize an empty staging database from a clean checkout using an environment file stored outside the checkout with the staging credentials. This command uses the committed fictional fixtures and demo images.
 
 ```sh
-NODE_ENV=development TURSO_PUSH_SCHEMA=true node --env-file=/absolute/path/to/preview.env --import tsx scripts/seed.ts
+NODE_ENV=development TURSO_PUSH_SCHEMA=true node --env-file=/absolute/path/to/staging.env --import tsx scripts/seed.ts
 ```
 
-Keep `TURSO_PUSH_SCHEMA` unset on Vercel. The hosted app blocks first-user registration, even on Preview. To initialize staff on a fresh database, start the loopback-only dev server from the clean checkout with the target credentials set locally, open `http://localhost:3000/admin`, create the first administrator and stop that server. Keep Vercel deployment flags out of the local setup environment. Approved public photos use the private Blob store. Staff can review all uploads. Visitors can read files referenced by published animals and pages. A signed animal preview grants file access only for that draft until the link expires or the draft changes. Retired intake and article endpoints are not registered. Browser uploads on Vercel are limited to 4 MiB per file.
+Keep `TURSO_PUSH_SCHEMA` unset on Vercel. The hosted app blocks first-user registration, including staging. To initialize staff on a fresh database, start the loopback-only dev server from the clean checkout with the target credentials set locally, open `http://localhost:3000/admin`, create the first administrator and stop that server. Keep Vercel deployment flags out of the local setup environment. Approved public photos use the private Blob store. Staff can review all uploads. Visitors can read files referenced by published animals and pages. A signed animal preview grants file access only for that draft until the link expires or the draft changes. Retired intake and article endpoints are not registered. Browser uploads on Vercel are limited to 4 MiB per file.
 
 The build runs `prepare:cms` to prepare the shared settings, homepage, and menu storage. It preserves published content, drafts, revisions, and intentionally removed links. A guarded one-time cleanup moves any remaining adoption/volunteering articles into Pages and removes the retired intake/article tables and unused fields. It refuses to discard nonempty intake records or unmigrated articles. It preserves active editor locks and archived page revisions. Local `predev` runs this upgrade before Payload synchronizes the development schema.
 
@@ -37,7 +39,7 @@ Builds do not create demo animals, upload fixture photos, or change animal color
 ## Production security checklist
 
 - Keep deployment protection enabled until the launch checks pass. Use independent production credentials for Payload, Turso, and private Blob storage. Use a reviewed schema and real rescue content. Never run the demo seed against production. Set `SITE_URL` to the public HTTPS origin without a trailing slash.
-- Provision the first administrator through the local setup above before exposing the site. Test sign-in, editor permissions, draft preview, and publishing with a nonpublic fixture on Preview. Keep `TURSO_PUSH_SCHEMA` unset and use the normal build to prepare the shared authentication limit table.
+- Provision the first administrator through the local setup above before exposing the site. Test sign-in, editor permissions, draft preview, and publishing with a nonpublic fixture on staging. Keep `TURSO_PUSH_SCHEMA` unset and use the normal build to prepare the shared authentication limit table.
 - Configure `CMS_SMTP_HOST`, `CMS_SMTP_USER`, `CMS_SMTP_PASSWORD`, `CMS_EMAIL_FROM`, and optionally `CMS_SMTP_PORT` (587 with STARTTLS or 465 with implicit TLS). Use a verified sender and a dedicated credential. Until configured, hosted recovery reports that email is unavailable. Verify message delivery, the reset URL origin, and a successful reset with a test account.
 - Vercel sign-in and password recovery share 20 requests per IP per minute across instances. Payload also locks an account for ten minutes after five failed logins and limits password reset emails to one per minute. Review Vercel firewall metrics and any additional edge rules before cutover.
 - Leave `CATMINISTRATOR_CMS_KEY` unset in Production. The production deployment rejects the bot API and shared review links.
@@ -57,11 +59,11 @@ Say “Set the first featured animal to Tiny” to change just the lead. Feature
 
 To test another Gateway model for one worker session, start it with `CATMINISTRATOR_GATEWAY_MODEL=openai/gpt-6.1-terra ./scripts/local.sh catministrator`. The worker logs the selected model at startup.
 
-To connect the polling worker to the hosted demo, set `CATMINISTRATOR_CMS_ORIGIN` to its HTTPS origin and put the same randomly generated `CATMINISTRATOR_CMS_KEY` in the ignored worker settings and the Vercel Preview environment. On a protected deployment, configure `CATMINISTRATOR_VERCEL_BYPASS` in the worker settings for server-to-server access. Link the approved user's Telegram ID in the hosted CMS. Preview visitors still authenticate with Vercel wherever deployment protection applies.
+To connect the polling worker to staging, set `CATMINISTRATOR_CMS_ORIGIN` to its HTTPS origin and put the same randomly generated `CATMINISTRATOR_CMS_KEY` in the ignored worker settings and in the Preview variable scoped to the staging branch. On a protected deployment, configure `CATMINISTRATOR_VERCEL_BYPASS` in the worker settings for server-to-server access. Link the approved user's Telegram ID in the hosted CMS. Staging visitors authenticate with Vercel.
 
 ## Search and social sharing
 
-The protected demo and local development use `noindex`. At public launch, set `SITE_URL` to the site's final HTTPS origin in the production environment. This enables canonical URLs and the sitemap on production builds. Vercel previews keep `noindex` and omit sitemap entries.
+Staging and local development use `noindex`. At public launch, set `SITE_URL` to the site's final HTTPS origin in the production environment. This enables canonical URLs and the sitemap on production builds. Vercel previews keep `noindex` and omit sitemap entries.
 
 Public pages supply Open Graph and large-image X cards. Animal profiles share their first approved photo when available, and other pages use the default image at `public/images/pets4luv-share-slogan.jpg`. Homepage structured data uses the published social profiles and contact information in **Settings → Website settings**.
 
@@ -101,7 +103,7 @@ Credit eligibility, balance, expiry, and billing behavior have **not** been veri
 ./scripts/local.sh build
 ```
 
-The hosted preview uses schema synchronization during initial seeding. Follow the production security checklist before launch. Do not expose this demo as a live adoption system with fictional fixtures.
+Staging uses schema synchronization during initial seeding. Follow the production security checklist before launch. Do not expose this demo as a live adoption system with fictional fixtures.
 
 Use an isolated database and upload directory for integration tests and browser QA. The backend tests discard inherited hosted credentials, create temporary local databases, and clean up their connections. Keep test credentials and local QA artifacts out of Git.
 
