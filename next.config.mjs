@@ -4,6 +4,18 @@ export default withPayload({
   poweredByHeader: false,
   devIndicators: false,
   serverExternalPackages: ['sharp'],
+  async redirects() {
+    return [
+      { source: '/our-mission', destination: '/about', permanent: true },
+      { source: '/contact-us', destination: '/contact', permanent: true },
+      { source: '/available-animals', destination: '/animals', permanent: true },
+      { source: '/adopt', destination: '/animals', permanent: true },
+      { source: '/adoption', destination: '/info/adoption', permanent: true },
+      { source: '/cat-adoption-information', destination: '/info/adoption#cat-adoption', permanent: true },
+      { source: '/dog-adoption-information', destination: '/info/adoption#dog-adoption', permanent: true },
+      { source: '/volunteering', destination: '/info/volunteering', permanent: true },
+    ]
+  },
   async headers() {
     return [{
       source: '/:path*',
