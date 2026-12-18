@@ -20,6 +20,7 @@ export const defaultWebsiteSettings = {
   venmoHandle: 'pets4luv',
   venmoUrl: venmoProfileUrl('pets4luv'),
   amazonWishListUrl: 'https://www.amazon.com/hz/wishlist/ls/1S7OK26NHQXWH',
+  chewyWishListUrl: 'https://www.chewy.com/g/pets4luv-foundation_b88503053#wish-list',
 }
 
 export type WebsiteSettings = { [Key in keyof typeof defaultWebsiteSettings]: string }

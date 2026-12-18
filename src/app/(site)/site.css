@@ -749,14 +749,21 @@ html,body{width:100%;min-width:0}main{width:100%;min-width:0}.hero,.hero picture
   flex-wrap: wrap;
   gap: 12px;
 }
-.donation-mail {
+.donation-group-title {
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+.donation-wish-lists {
   border-top: 1px solid var(--line);
-  margin-top: 22px;
+  margin-top: 20px;
   padding-top: 18px;
 }
-.donation-mail h3 {
-  font-size: 18px;
-  margin-bottom: 5px;
+.donation-mail {
+  margin-top: 14px;
+}
+.donation-mail h4 {
+  font-size: 16px;
+  margin: 0 0 5px;
 }
 .donation-mail address {
   font-style: normal;

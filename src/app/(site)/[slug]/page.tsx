@@ -27,6 +27,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
+function DonationActions({ links }: { links: { url: string; label: string; primary?: boolean }[] }) {
+  if (links.length === 0) return null
+
+  return <div className="donation-actions">
+    {links.map(({ url, label, primary }) => <a key={label} className={primary ? 'button' : 'button secondary'} href={url} target="_blank" rel="noopener noreferrer">
+      {label} <Icon kind="external" /><span className="sr-only"> (opens in a new tab)</span>
+    </a>)}
+  </div>
+}
+
 export default async function ContentPage({ params }: Props) {
   const { slug } = await params
   redirectInformationPage(slug)
@@ -42,25 +52,31 @@ export default async function ContentPage({ params }: Props) {
   const hasSocialLinks = Boolean(settings.instagramUrl || settings.facebookUrl || settings.tiktokUrl)
   const donationLinks = [
     { url: settings.zeffyUrl, label: 'Donate with Zeffy', primary: true },
-    { url: settings.paypalUrl, label: 'PayPal', primary: false },
-    { url: settings.venmoUrl, label: 'Venmo' + (settings.venmoHandle ? ' @' + settings.venmoHandle : ''), primary: false },
-    { url: settings.amazonWishListUrl, label: 'Amazon Wish List', primary: false },
+    { url: settings.paypalUrl, label: 'PayPal' },
+    { url: settings.venmoUrl, label: 'Venmo' + (settings.venmoHandle ? ' @' + settings.venmoHandle : '') },
+  ].filter(link => link.url)
+  const wishListLinks = [
+    { url: settings.amazonWishListUrl, label: 'Amazon Wish List' },
+    { url: settings.chewyWishListUrl, label: 'Chewy Wish List' },
   ].filter(link => link.url)
 
   return <main id="main" className={`page-shell information-page content-page${isDonate ? ' donation-page' : ''}`}>
     <h1>{page.title}</h1>
     {isDonate && <section className="donation-options" aria-labelledby="donation-options-title">
-      <h2 id="donation-options-title">Help bring families together.</h2>
+      <h2 id="donation-options-title">Support our mission</h2>
       <p>Your generosity helps us continue to <strong>“bring families together one rescue at a time.”</strong></p>
-      {donationLinks.length > 0 && <div className="donation-actions">
-        {donationLinks.map(({ url, label, primary }) => <a key={label} className={primary ? 'button' : 'button secondary'} href={url} target="_blank" rel="noopener noreferrer">
-          {label} <Icon kind="external" /><span className="sr-only"> (opens in a new tab)</span>
-        </a>)}
-      </div>}
-      <div className="donation-mail">
-        <h3>Mail a check</h3>
-        <address>{settings.address}</address>
-      </div>
+      <section aria-labelledby="monetary-donations-title">
+        <h3 id="monetary-donations-title" className="donation-group-title">Monetary donations</h3>
+        <DonationActions links={donationLinks} />
+        <div className="donation-mail">
+          <h4>Mail a check</h4>
+          <address>{settings.address}</address>
+        </div>
+      </section>
+      {wishListLinks.length > 0 && <section className="donation-wish-lists" aria-labelledby="wish-lists-title">
+        <h3 id="wish-lists-title" className="donation-group-title">Wish lists</h3>
+        <DonationActions links={wishListLinks} />
+      </section>}
     </section>}
     <RichContent value={page.body} text={page.bodyText}
       headingIds={suppliesHeading >= 0 ? new Map([[suppliesHeading, 'supplies-needed']]) : undefined} />

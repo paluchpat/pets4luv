@@ -600,20 +600,24 @@ test('Website Settings schema initializes current details once and preserves pub
     'ALTER TABLE _website_settings_v DROP COLUMN version_paypal_handle',
     'ALTER TABLE website_settings DROP COLUMN amazon_wish_list_url',
     'ALTER TABLE _website_settings_v DROP COLUMN version_amazon_wish_list_url',
+    'ALTER TABLE website_settings DROP COLUMN chewy_wish_list_url',
+    'ALTER TABLE _website_settings_v DROP COLUMN version_chewy_wish_list_url',
   ], 'write')
   await prepareWebsiteSettings(client)
   const converted = await client.execute('SELECT paypal_handle FROM website_settings')
   assert.equal(converted.rows[0].paypal_handle, 'CurrentRescue')
   const upgraded = await payload.findGlobal({ slug: 'website-settings', draft: false })
   assert.equal(upgraded.amazonWishListUrl, defaultWebsiteSettings.amazonWishListUrl)
+  assert.equal(upgraded.chewyWishListUrl, defaultWebsiteSettings.chewyWishListUrl)
   const upgradedDraft = await payload.findGlobal({ slug: 'website-settings', draft: true })
   assert.equal(upgradedDraft.emailAddress, pending.emailAddress)
   assert.equal(upgradedDraft.amazonWishListUrl, defaultWebsiteSettings.amazonWishListUrl)
+  assert.equal(upgradedDraft.chewyWishListUrl, defaultWebsiteSettings.chewyWishListUrl)
   const versions = await client.execute('SELECT version_paypal_handle, version__status FROM _website_settings_v')
   assert.ok(versions.rows.some(row => row.version__status === 'draft'))
   for (const row of versions.rows) assert.equal(row.version_paypal_handle, row.version__status === 'draft' ? '' : 'SavedRescue')
   // Clearing a newly saved handle must never restore the archived URL on later builds.
-  await client.execute("UPDATE website_settings SET paypal_handle = '', amazon_wish_list_url = ''")
+  await client.execute("UPDATE website_settings SET paypal_handle = '', amazon_wish_list_url = '', chewy_wish_list_url = ''")
   const upgradedSnapshot = await rows()
   await prepareWebsiteSettings(client)
   assert.deepEqual(await rows(), upgradedSnapshot)
