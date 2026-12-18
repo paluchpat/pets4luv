@@ -13,11 +13,15 @@
 2. If the promotion dialog shows **Use project’s Ignore Build Step**, leave it unchecked. Confirm the promotion. Vercel rebuilds the approved source with Production environment variables, including the production database and photo store. [Vercel’s Preview promotion guide](https://vercel.com/docs/deployments/promote-preview-to-production)
 3. Wait for the new deployment to be **Ready** and **Current** in Production. Open the affected pages at [www.pets4luv.org](https://www.pets4luv.org/) and verify the changes. If the release changes the CMS, check the affected editor screen and confirm the expected published content appears on the live site. In the CLI, `vercel inspect www.pets4luv.org --scope pat-s-cats` shows which deployment serves the live domain.
 
-Keep **Auto-assign Custom Production Domains** off. The promotion is the explicit switch to the new production deployment. `main` is configured as the Production branch. If it is updated to record a release, use the deployed commit.
+Keep **Auto-assign Custom Production Domains** off. The promotion is the explicit switch to the new production deployment. After verifying the live release, you can fast-forward `main` to record the deployed commit. A later documentation-only commit can be included after confirming that its application code matches the live release.
 
-### When Vercel skips the build
+### Why the Ignored Build Step stays enabled
 
-The project’s **Ignored Build Step** is `test "$VERCEL_ENV" = production`. It returns exit code 0 for production builds, which tells Vercel to skip them by default. If a production deployment is **Canceled** and its logs show this command, the previous deployment continues serving the site. Retry the approved Preview from the dashboard with **Use project’s Ignore Build Step** unchecked. If the dialog offers no override, use the CLI candidate steps below. Running `vercel promote <preview-deployment> --yes` alone uses the project rule and can produce the same cancellation. [Vercel’s Ignored Build Step guide](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)
+The project’s **Ignored Build Step** is `test "$VERCEL_ENV" = production`. It returns exit code 0 for production builds, so Vercel skips them by default. This lets us update `main` to record a release without starting another production build. A production build runs `prepare:cms`, which can change the production database schema even while the existing deployment serves the site. [Vercel’s Ignored Build Step guide](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)
+
+**Override the rule only when an approved release needs a build with Production settings.** In the promotion dialog, leave **Use project’s Ignore Build Step** unchecked for that build. If the dialog lacks that option, or when building a production candidate, use the one-time CLI override below. Keep the project-level rule enabled.
+
+If a production deployment is **Canceled** and its logs show the ignore command, the previous deployment continues serving the site. Retry the approved Preview with the one-time override. Running `vercel promote <preview-deployment> --yes` on its own uses the project rule and can produce the same cancellation.
 
 ### Build a production candidate with the CLI
 
