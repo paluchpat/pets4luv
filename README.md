@@ -18,11 +18,11 @@ On a fresh checkout with supported Node installed, run `npm ci`, then `npm run s
 
 ## Releases
 
-Follow the [release workflow](docs/release-workflow.md) to test locally, review the staging deployment, and promote to Production after approval.
+Test locally, push to `staging`, and review the protected Preview deployment. After approval, promote that same commit to Production with the Ignored Build Step override. Follow the [release workflow](docs/release-workflow.md) for the dashboard steps, the CLI option, and live verification.
 
 ## Protected staging site
 
-The Git branch `staging` deploys the protected test site under Vercel’s Preview environment on Hobby. Use this branch for review builds. Vercel’s Production environment tracks `main` and has its own database and photo store.
+The Git branch `staging` builds the protected [Vercel staging site](https://pets4luv-git-staging-pat-s-cats.vercel.app/). Production releases are created by promoting the approved build and use a separate database and photo store.
 
 Enable Vercel Authentication and system environment variables. Add a separate `PAYLOAD_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BLOB_READ_WRITE_TOKEN` for a **private** Vercel Blob store, and `AI_ENABLED=false` to the Preview environment. Leave `NEXT_PUBLIC_SERVER_URL` unset so Payload uses the current staging hostname.
 
